@@ -1,0 +1,40 @@
+using Application.DTOs;
+using Application.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Application.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ReviewController : ControllerBase
+{
+    private readonly ReviewService _reviewService;
+
+    public ReviewController(ReviewService reviewService)
+    {
+        _reviewService = reviewService;
+    }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> CreateReview([FromBody] ReviewDto dto)
+    {
+        try
+        {
+            var review = await _reviewService.CreateReviewAsync(dto);
+            return Ok(new { message = "Değerlendirme eklendi.", reviewId = review.Id });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpGet("mentor/{mentorId}")]
+    public async Task<IActionResult> GetByMentor(Guid mentorId)
+    {
+        var reviews = await _reviewService.GetByMentorIdAsync(mentorId);
+        return Ok(reviews);
+    }
+}
