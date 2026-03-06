@@ -1,5 +1,5 @@
 using Application.DTOs;
-using Application.Services;
+using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
@@ -8,9 +8,9 @@ namespace Application.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly AuthService _authService;
+    private readonly IAuthService _authService;
 
-    public AuthController(AuthService authService)
+    public AuthController(IAuthService authService)
     {
         _authService = authService;
     }
@@ -34,8 +34,8 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var token = await _authService.LoginAsync(dto);
-            return Ok(new { token });
+            var user = await _authService.LoginAsync(dto);
+            return Ok(new { message = "Giriş başarılı.", userId = user.Id, role = user.Role.ToString() });
         }
         catch (Exception ex)
         {

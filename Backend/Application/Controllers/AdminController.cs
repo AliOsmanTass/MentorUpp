@@ -1,19 +1,17 @@
-using Application.Services;
 using Domain.Repositories;
-using Microsoft.AspNetCore.Authorization;
+using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
-    private readonly MentorService _mentorService;
+    private readonly IMentorService _mentorService;
     private readonly IUserRepository _userRepository;
 
-    public AdminController(MentorService mentorService, IUserRepository userRepository)
+    public AdminController(IMentorService mentorService, IUserRepository userRepository)
     {
         _mentorService = mentorService;
         _userRepository = userRepository;

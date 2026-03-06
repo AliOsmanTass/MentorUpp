@@ -1,10 +1,11 @@
 using Domain.Entities;
 using Domain.Repositories;
 using Application.DTOs;
+using Domain.Services;
 
 namespace Application.Services;
 
-public class MentorService
+public class MentorService : IMentorService
 {
     private readonly IMentorRepository _mentorRepository;
     private readonly IUserRepository _userRepository;
