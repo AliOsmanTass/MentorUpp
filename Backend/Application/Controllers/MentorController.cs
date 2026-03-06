@@ -1,6 +1,5 @@
 using Application.DTOs;
-using Application.Services;
-using Microsoft.AspNetCore.Authorization;
+using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
@@ -9,9 +8,9 @@ namespace Application.Controllers;
 [Route("api/[controller]")]
 public class MentorController : ControllerBase
 {
-    private readonly MentorService _mentorService;
+    private readonly IMentorService _mentorService;
 
-    public MentorController(MentorService mentorService)
+    public MentorController(IMentorService mentorService)
     {
         _mentorService = mentorService;
     }
@@ -34,7 +33,6 @@ public class MentorController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
     public async Task<IActionResult> CreateMentorProfile([FromQuery] Guid userId, [FromBody] MentorDto dto)
     {
         try

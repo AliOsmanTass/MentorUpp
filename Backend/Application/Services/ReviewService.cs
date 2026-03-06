@@ -1,10 +1,11 @@
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Repositories;
+using Domain.Services;
 
 namespace Application.Services;
 
-public class ReviewService
+public class ReviewService : IReviewService
 {
     private readonly IReviewRepository _reviewRepository;
     private readonly IMentorRepository _mentorRepository;

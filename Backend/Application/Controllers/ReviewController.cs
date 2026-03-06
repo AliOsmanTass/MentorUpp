@@ -1,6 +1,5 @@
 using Application.DTOs;
-using Application.Services;
-using Microsoft.AspNetCore.Authorization;
+using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
@@ -9,15 +8,14 @@ namespace Application.Controllers;
 [Route("api/[controller]")]
 public class ReviewController : ControllerBase
 {
-    private readonly ReviewService _reviewService;
+    private readonly IReviewService _reviewService;
 
-    public ReviewController(ReviewService reviewService)
+    public ReviewController(IReviewService reviewService)
     {
         _reviewService = reviewService;
     }
 
     [HttpPost]
-    [Authorize]
     public async Task<IActionResult> CreateReview([FromBody] ReviewDto dto)
     {
         try

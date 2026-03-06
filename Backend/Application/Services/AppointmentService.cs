@@ -2,10 +2,11 @@ using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Repositories;
+using Domain.Services;
 
 namespace Application.Services;
 
-public class AppointmentService
+public class AppointmentService : IAppointmentService
 {
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly ISlotRepository _slotRepository;

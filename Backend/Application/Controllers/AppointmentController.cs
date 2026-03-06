@@ -1,18 +1,16 @@
 using Application.DTOs;
-using Application.Services;
-using Microsoft.AspNetCore.Authorization;
+using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class AppointmentController : ControllerBase
 {
-    private readonly AppointmentService _appointmentService;
+    private readonly IAppointmentService _appointmentService;
 
-    public AppointmentController(AppointmentService appointmentService)
+    public AppointmentController(IAppointmentService appointmentService)
     {
         _appointmentService = appointmentService;
     }
