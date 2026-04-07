@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Entities;
 
 public class Mentor
@@ -7,6 +9,7 @@ public class Mentor
     public string? Bio { get; set; }
     public string? CvUrl { get; set; }
     public decimal Price { get; set; }
+    public Level ExperienceLevel { get; set; }
     public double Rating { get; set; }
     public bool Approved { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

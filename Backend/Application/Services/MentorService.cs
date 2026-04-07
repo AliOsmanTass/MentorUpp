@@ -53,6 +53,7 @@ public class MentorService : IMentorService
             Bio = dto.Bio,
             CvUrl = dto.CvUrl,
             Price = dto.Price,
+            ExperienceLevel = dto.ExperienceLevel,
             Rating = 0,
             Approved = false
         };
