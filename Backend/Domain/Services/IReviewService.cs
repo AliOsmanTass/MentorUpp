@@ -1,10 +1,9 @@
-using Application.DTOs;
-using Domain.Entities;
+using Domain.DTOs;
 
 namespace Domain.Services;
 
 public interface IReviewService
 {
-    Task<Review> CreateReviewAsync(ReviewDto dto);
-    Task<IEnumerable<Review>> GetByMentorIdAsync(Guid mentorId);
+    Task<ReviewResponseDto> CreateReviewAsync(ReviewDto dto);
+    Task<IEnumerable<ReviewResponseDto>> GetByMentorIdAsync(Guid mentorId);
 }

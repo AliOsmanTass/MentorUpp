@@ -1,10 +1,12 @@
+using Application.Common.Interfaces;
 using Application.Services;
 using Domain.Repositories;
 using Domain.Services;
+using Infrastructure.Authentication;
 using Infrastructure.Context;
+using Infrastructure.Extensions;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +27,19 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMentorService, MentorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+// ─── Infrastructure Services ───────────────────────────────────────
+builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+
+// ─── AutoMapper ─────────────────────────────────────────────────────
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+// ─── JWT Authentication (Extension Method - Clean Architecture) ─────
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+// ─── Authorization Policies (Extension Method) ──────────────────────
+builder.Services.AddAuthorizationPolicies();
 
 // ─── Controllers & JSON ─────────────────────────────────────────────
 builder.Services.AddControllers()
@@ -34,12 +49,8 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-// ─── Swagger ────────────────────────────────────────────────────────
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "MentorUpp API", Version = "v1" });
-});
+// ─── Swagger (Extension Method) ─────────────────────────────────────
+builder.Services.AddSwaggerWithJwt();
 
 // ─── CORS ───────────────────────────────────────────────────────────
 builder.Services.AddCors(options =>
@@ -60,6 +71,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowAll");
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 
 app.Run();

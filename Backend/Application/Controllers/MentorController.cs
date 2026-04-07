@@ -1,5 +1,6 @@
-using Application.DTOs;
+using Domain.DTOs;
 using Domain.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
@@ -16,6 +17,7 @@ public class MentorController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetMentors()
     {
         var mentors = await _mentorService.GetApprovedMentorsAsync();
@@ -23,6 +25,7 @@ public class MentorController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetMentor(Guid id)
     {
         var mentor = await _mentorService.GetMentorByIdAsync(id);
@@ -33,6 +36,7 @@ public class MentorController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> CreateMentorProfile([FromQuery] Guid userId, [FromBody] MentorDto dto)
     {
         try

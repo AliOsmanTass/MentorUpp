@@ -1,5 +1,6 @@
-using Application.DTOs;
+using Domain.DTOs;
 using Domain.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
@@ -16,6 +17,7 @@ public class ReviewController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> CreateReview([FromBody] ReviewDto dto)
     {
         try
@@ -30,6 +32,7 @@ public class ReviewController : ControllerBase
     }
 
     [HttpGet("mentor/{mentorId}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetByMentor(Guid mentorId)
     {
         var reviews = await _reviewService.GetByMentorIdAsync(mentorId);

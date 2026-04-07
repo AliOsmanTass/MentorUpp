@@ -1,6 +1,7 @@
+using AutoMapper;
+using Domain.DTOs;
 using Domain.Entities;
 using Domain.Repositories;
-using Application.DTOs;
 using Domain.Services;
 
 namespace Application.Services;
@@ -9,29 +10,34 @@ public class MentorService : IMentorService
 {
     private readonly IMentorRepository _mentorRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IMapper _mapper;
 
-    public MentorService(IMentorRepository mentorRepository, IUserRepository userRepository)
+    public MentorService(IMentorRepository mentorRepository, IUserRepository userRepository, IMapper mapper)
     {
         _mentorRepository = mentorRepository;
         _userRepository = userRepository;
+        _mapper = mapper;
     }
 
-    public async Task<IEnumerable<Mentor>> GetApprovedMentorsAsync()
+    public async Task<IEnumerable<MentorResponseDto>> GetApprovedMentorsAsync()
     {
-        return await _mentorRepository.GetApprovedMentorsAsync();
+        var mentors = await _mentorRepository.GetApprovedMentorsAsync();
+        return _mapper.Map<IEnumerable<MentorResponseDto>>(mentors);
     }
 
-    public async Task<IEnumerable<Mentor>> GetAllMentorsAsync()
+    public async Task<IEnumerable<MentorResponseDto>> GetAllMentorsAsync()
     {
-        return await _mentorRepository.GetAllAsync();
+        var mentors = await _mentorRepository.GetAllAsync();
+        return _mapper.Map<IEnumerable<MentorResponseDto>>(mentors);
     }
 
-    public async Task<Mentor?> GetMentorByIdAsync(Guid id)
+    public async Task<MentorResponseDto?> GetMentorByIdAsync(Guid id)
     {
-        return await _mentorRepository.GetByIdAsync(id);
+        var mentor = await _mentorRepository.GetByIdAsync(id);
+        return mentor == null ? null : _mapper.Map<MentorResponseDto>(mentor);
     }
 
-    public async Task<Mentor> CreateMentorProfileAsync(Guid userId, MentorDto dto)
+    public async Task<MentorResponseDto> CreateMentorProfileAsync(Guid userId, MentorDto dto)
     {
         var user = await _userRepository.GetByIdAsync(userId);
         if (user == null)
@@ -56,7 +62,9 @@ public class MentorService : IMentorService
         await _userRepository.UpdateAsync(user);
 
         await _mentorRepository.AddAsync(mentor);
-        return mentor;
+        
+        var createdMentor = await _mentorRepository.GetByIdAsync(mentor.Id);
+        return _mapper.Map<MentorResponseDto>(createdMentor);
     }
 
     public async Task ApproveMentorAsync(Guid mentorId)

@@ -1,4 +1,5 @@
-using Application.DTOs;
+using AutoMapper;
+using Domain.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Repositories;
@@ -10,16 +11,19 @@ public class AppointmentService : IAppointmentService
 {
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly ISlotRepository _slotRepository;
+    private readonly IMapper _mapper;
 
     public AppointmentService(
         IAppointmentRepository appointmentRepository,
-        ISlotRepository slotRepository)
+        ISlotRepository slotRepository,
+        IMapper mapper)
     {
         _appointmentRepository = appointmentRepository;
         _slotRepository = slotRepository;
+        _mapper = mapper;
     }
 
-    public async Task<Appointment> CreateAppointmentAsync(AppointmentDto dto)
+    public async Task<AppointmentResponseDto> CreateAppointmentAsync(AppointmentDto dto)
     {
         var slot = await _slotRepository.GetByIdAsync(dto.SlotId);
         if (slot == null)
@@ -43,10 +47,12 @@ public class AppointmentService : IAppointmentService
         await _slotRepository.UpdateAsync(slot);
 
         await _appointmentRepository.AddAsync(appointment);
-        return appointment;
+        
+        var createdAppointment = await _appointmentRepository.GetByIdAsync(appointment.Id);
+        return _mapper.Map<AppointmentResponseDto>(createdAppointment);
     }
 
-    public async Task<Appointment> ApproveAppointmentAsync(Guid appointmentId)
+    public async Task<AppointmentResponseDto> ApproveAppointmentAsync(Guid appointmentId)
     {
         var appointment = await _appointmentRepository.GetByIdAsync(appointmentId);
         if (appointment == null)
@@ -54,10 +60,11 @@ public class AppointmentService : IAppointmentService
 
         appointment.Status = AppointmentStatus.Approved;
         await _appointmentRepository.UpdateAsync(appointment);
-        return appointment;
+        
+        return _mapper.Map<AppointmentResponseDto>(appointment);
     }
 
-    public async Task<Appointment> CancelAppointmentAsync(Guid appointmentId)
+    public async Task<AppointmentResponseDto> CancelAppointmentAsync(Guid appointmentId)
     {
         var appointment = await _appointmentRepository.GetByIdAsync(appointmentId);
         if (appointment == null)
@@ -73,16 +80,18 @@ public class AppointmentService : IAppointmentService
         }
 
         await _appointmentRepository.UpdateAsync(appointment);
-        return appointment;
+        return _mapper.Map<AppointmentResponseDto>(appointment);
     }
 
-    public async Task<IEnumerable<Appointment>> GetByMentorIdAsync(Guid mentorId)
+    public async Task<IEnumerable<AppointmentResponseDto>> GetByMentorIdAsync(Guid mentorId)
     {
-        return await _appointmentRepository.GetByMentorIdAsync(mentorId);
+        var appointments = await _appointmentRepository.GetByMentorIdAsync(mentorId);
+        return _mapper.Map<IEnumerable<AppointmentResponseDto>>(appointments);
     }
 
-    public async Task<IEnumerable<Appointment>> GetByMenteeIdAsync(Guid menteeId)
+    public async Task<IEnumerable<AppointmentResponseDto>> GetByMenteeIdAsync(Guid menteeId)
     {
-        return await _appointmentRepository.GetByMenteeIdAsync(menteeId);
+        var appointments = await _appointmentRepository.GetByMenteeIdAsync(menteeId);
+        return _mapper.Map<IEnumerable<AppointmentResponseDto>>(appointments);
     }
 }
