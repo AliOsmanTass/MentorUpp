@@ -2,6 +2,7 @@ using Application.Services;
 using Domain.Repositories;
 using Domain.Services;
 using Infrastructure.Context;
+using Infrastructure.Email;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -25,6 +26,13 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IMentorService, MentorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+
+// ─── Email Services (DI) ───────────────────────────────────────────
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection(EmailSettings.SectionName));
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
 
 // ─── Controllers & JSON ─────────────────────────────────────────────
 builder.Services.AddControllers()

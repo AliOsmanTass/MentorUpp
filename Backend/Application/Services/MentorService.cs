@@ -9,11 +9,16 @@ public class MentorService : IMentorService
 {
     private readonly IMentorRepository _mentorRepository;
     private readonly IUserRepository _userRepository;
+    private readonly INotificationService _notificationService;
 
-    public MentorService(IMentorRepository mentorRepository, IUserRepository userRepository)
+    public MentorService(
+        IMentorRepository mentorRepository,
+        IUserRepository userRepository,
+        INotificationService notificationService)
     {
         _mentorRepository = mentorRepository;
         _userRepository = userRepository;
+        _notificationService = notificationService;
     }
 
     public async Task<IEnumerable<Mentor>> GetApprovedMentorsAsync()
@@ -67,5 +72,20 @@ public class MentorService : IMentorService
 
         mentor.Approved = true;
         await _mentorRepository.UpdateAsync(mentor);
+
+        // Mentor onay emaili gönder
+        try
+        {
+            var user = mentor.User ?? await _userRepository.GetByIdAsync(mentor.UserId);
+            if (user != null)
+            {
+                await _notificationService.SendMentorApprovalEmailAsync(user.Email, user.Name);
+            }
+        }
+        catch (Exception)
+        {
+            // Email gönderim hatası onay işlemini bloklamaz
+        }
     }
 }
+

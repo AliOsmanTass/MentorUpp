@@ -9,10 +9,12 @@ namespace Application.Services;
 public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
+    private readonly INotificationService _notificationService;
 
-    public AuthService(IUserRepository userRepository)
+    public AuthService(IUserRepository userRepository, INotificationService notificationService)
     {
         _userRepository = userRepository;
+        _notificationService = notificationService;
     }
 
     public async Task<User> RegisterAsync(RegisterDto dto)
@@ -32,6 +34,17 @@ public class AuthService : IAuthService
         };
 
         await _userRepository.AddAsync(user);
+
+        // Hoş geldin emaili gönder (hata olursa kayıt işlemini etkilemez)
+        try
+        {
+            await _notificationService.SendWelcomeEmailAsync(user.Email, user.Name);
+        }
+        catch (Exception)
+        {
+            // Email gönderim hatası kayıt işlemini bloklamaz
+        }
+
         return user;
     }
 
@@ -44,3 +57,4 @@ public class AuthService : IAuthService
         return user;
     }
 }
+
