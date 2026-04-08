@@ -5,6 +5,7 @@ using Domain.Services;
 using Infrastructure.Authentication;
 using Infrastructure.Context;
 using Infrastructure.Extensions;
+using Infrastructure.Email;
 using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
@@ -40,6 +41,14 @@ builder.Services.AddJwtAuthentication(builder.Configuration);
 
 // ─── Authorization Policies (Extension Method) ──────────────────────
 builder.Services.AddAuthorizationPolicies();
+
+// ─── Email Services (DI) ───────────────────────────────────────────
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection(EmailSettings.SectionName));
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+
+builder.Services.AddHostedService<AppointmentReminderBackgroundService>();
 
 // ─── Controllers & JSON ─────────────────────────────────────────────
 builder.Services.AddControllers()

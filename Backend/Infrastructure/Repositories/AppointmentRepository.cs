@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Repositories;
 using Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,27 @@ public class AppointmentRepository : IAppointmentRepository
             .Where(a => a.MenteeId == menteeId)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync();
+
+    public async Task<IReadOnlyList<Appointment>> GetApprovedPendingRemindersAsync(
+        DateTime utcNow,
+        TimeSpan reminderLeadTime,
+        TimeSpan windowTolerance)
+    {
+        var windowStart = utcNow.Add(reminderLeadTime).Subtract(windowTolerance);
+        var windowEnd = utcNow.Add(reminderLeadTime).Add(windowTolerance);
+
+        var list = await _context.Appointments
+            .Include(a => a.Mentor).ThenInclude(m => m.User)
+            .Include(a => a.Mentee)
+            .Include(a => a.Slot)
+            .Where(a => a.Status == AppointmentStatus.Approved
+                && !a.ReminderSent
+                && a.Slot.StartTime >= windowStart
+                && a.Slot.StartTime <= windowEnd)
+            .ToListAsync();
+
+        return list;
+    }
 
     public async Task AddAsync(Appointment appointment)
     {

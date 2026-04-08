@@ -14,17 +14,20 @@ public class MentorService : IMentorService
     private readonly IUserRepository _userRepository;
     private readonly IMapper _mapper;
     private readonly AppDbContext _context;
+    private readonly INotificationService _notificationService;
 
     public MentorService(
         IMentorRepository mentorRepository,
         IUserRepository userRepository,
         IMapper mapper,
-        AppDbContext context)
+        AppDbContext context,
+        INotificationService notificationService)
     {
         _mentorRepository = mentorRepository;
         _userRepository = userRepository;
         _mapper = mapper;
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<IEnumerable<MentorResponseDto>> GetApprovedMentorsAsync()
@@ -67,6 +70,7 @@ public class MentorService : IMentorService
             Bio = dto.Bio,
             CvUrl = dto.CvUrl,
             Price = dto.Price,
+            ExperienceLevel = dto.ExperienceLevel,
             Rating = 0,
             Approved = false
         };
@@ -133,5 +137,19 @@ public class MentorService : IMentorService
         await _userRepository.UpdateAsync(user);
 
         await transaction.CommitAsync();
+
+        await _userRepository.UpdateAsync(user);
+        await transaction.CommitAsync();
+
+        // Mentor onay emaili gönder (hata olursa onay işlemini geri almaz)
+        try
+        {
+            await _notificationService.SendMentorApprovalEmailAsync(user.Email, user.Name);
+        }
+        catch (Exception)
+        {
+            // Email gönderim hatası onay işlemini bloklamaz
+        }
     }
 }
+
