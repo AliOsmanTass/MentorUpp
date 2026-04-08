@@ -24,7 +24,12 @@ public class AdminController : ControllerBase
         try
         {
             await _mentorService.ApproveMentorAsync(id);
-            return Ok(new { message = "Mentor onaylandı." });
+            return Ok(new
+            {
+                message = "Mentor onaylandı. Yeni yetkilerin aktif olması için kullanıcı tekrar giriş yapmalıdır.",
+                applicationStatus = "Approved",
+                requiresRelogin = true
+            });
         }
         catch (Exception ex)
         {

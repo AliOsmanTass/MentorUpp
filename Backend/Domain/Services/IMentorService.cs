@@ -8,5 +8,6 @@ public interface IMentorService
     Task<IEnumerable<MentorResponseDto>> GetAllMentorsAsync();
     Task<MentorResponseDto?> GetMentorByIdAsync(Guid id);
     Task<MentorResponseDto> CreateMentorProfileAsync(Guid userId, MentorDto dto);
+    Task<MentorApplicationStatusDto> GetMyApplicationStatusAsync(Guid userId);
     Task ApproveMentorAsync(Guid mentorId);
 }

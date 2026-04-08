@@ -16,6 +16,7 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.Name))
             .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User.Email))
+            .ForMember(dest => dest.IsApproved, opt => opt.MapFrom(src => src.Approved))
             .ForMember(dest => dest.AverageRating, opt => opt.MapFrom(src => 
                 src.Reviews != null && src.Reviews.Count > 0 
                     ? (decimal?)src.Reviews.Average(r => (decimal)r.Rating) 
