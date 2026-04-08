@@ -1,10 +1,9 @@
-using Application.DTOs;
-using Domain.Entities;
+using Domain.DTOs;
 
 namespace Domain.Services;
 
 public interface IAuthService
 {
-    Task<User> RegisterAsync(RegisterDto dto);
-    Task<User> LoginAsync(LoginDto dto);
+    Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
+    Task<AuthResponseDto> LoginAsync(LoginDto dto);
 }

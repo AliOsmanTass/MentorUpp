@@ -2,8 +2,9 @@ using System.Net;
 using System.Net.Mail;
 using Domain.Services;
 using Microsoft.Extensions.Options;
+using Infrastructure.Email;
 
-namespace Infrastructure.Email;
+namespace Application.Services;
 
 /// <summary>
 /// SMTP üzerinden email gönderen implementasyon.

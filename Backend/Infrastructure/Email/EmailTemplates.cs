@@ -1,4 +1,4 @@
-namespace Application.Services;
+namespace Infrastructure.Email;
 
 /// <summary>
 /// Email şablonlarını üreten statik sınıf.

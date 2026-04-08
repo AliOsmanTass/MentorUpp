@@ -1,7 +1,10 @@
+using AutoMapper;
+using Domain.DTOs;
 using Domain.Entities;
 using Domain.Repositories;
-using Application.DTOs;
 using Domain.Services;
+using Infrastructure.Context;
+using Microsoft.EntityFrameworkCore;
 
 namespace Application.Services;
 
@@ -9,34 +12,43 @@ public class MentorService : IMentorService
 {
     private readonly IMentorRepository _mentorRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IMapper _mapper;
+    private readonly AppDbContext _context;
     private readonly INotificationService _notificationService;
 
     public MentorService(
         IMentorRepository mentorRepository,
         IUserRepository userRepository,
+        IMapper mapper,
+        AppDbContext context,
         INotificationService notificationService)
     {
         _mentorRepository = mentorRepository;
         _userRepository = userRepository;
+        _mapper = mapper;
+        _context = context;
         _notificationService = notificationService;
     }
 
-    public async Task<IEnumerable<Mentor>> GetApprovedMentorsAsync()
+    public async Task<IEnumerable<MentorResponseDto>> GetApprovedMentorsAsync()
     {
-        return await _mentorRepository.GetApprovedMentorsAsync();
+        var mentors = await _mentorRepository.GetApprovedMentorsAsync();
+        return _mapper.Map<IEnumerable<MentorResponseDto>>(mentors);
     }
 
-    public async Task<IEnumerable<Mentor>> GetAllMentorsAsync()
+    public async Task<IEnumerable<MentorResponseDto>> GetAllMentorsAsync()
     {
-        return await _mentorRepository.GetAllAsync();
+        var mentors = await _mentorRepository.GetAllAsync();
+        return _mapper.Map<IEnumerable<MentorResponseDto>>(mentors);
     }
 
-    public async Task<Mentor?> GetMentorByIdAsync(Guid id)
+    public async Task<MentorResponseDto?> GetMentorByIdAsync(Guid id)
     {
-        return await _mentorRepository.GetByIdAsync(id);
+        var mentor = await _mentorRepository.GetByIdAsync(id);
+        return mentor == null ? null : _mapper.Map<MentorResponseDto>(mentor);
     }
 
-    public async Task<Mentor> CreateMentorProfileAsync(Guid userId, MentorDto dto)
+    public async Task<MentorResponseDto> CreateMentorProfileAsync(Guid userId, MentorDto dto)
     {
         var user = await _userRepository.GetByIdAsync(userId);
         if (user == null)
@@ -44,7 +56,12 @@ public class MentorService : IMentorService
 
         var existingMentor = await _mentorRepository.GetByUserIdAsync(userId);
         if (existingMentor != null)
-            throw new Exception("Bu kullanıcının zaten bir mentor profili var.");
+        {
+            if (!existingMentor.Approved)
+                throw new Exception("Bu kullanıcının zaten bekleyen bir mentor başvurusu var.");
+
+            throw new Exception("Bu kullanıcının zaten onaylanmış bir mentor profili var.");
+        }
 
         var mentor = new Mentor
         {
@@ -58,30 +75,73 @@ public class MentorService : IMentorService
             Approved = false
         };
 
-        user.Role = Domain.Enums.UserRole.Mentor;
-        await _userRepository.UpdateAsync(user);
-
         await _mentorRepository.AddAsync(mentor);
-        return mentor;
+        
+        var createdMentor = await _mentorRepository.GetByIdAsync(mentor.Id);
+        return _mapper.Map<MentorResponseDto>(createdMentor);
+    }
+
+    public async Task<MentorApplicationStatusDto> GetMyApplicationStatusAsync(Guid userId)
+    {
+        var mentor = await _mentorRepository.GetByUserIdAsync(userId);
+        if (mentor == null)
+        {
+            return new MentorApplicationStatusDto
+            {
+                HasApplication = false,
+                ApplicationStatus = "None",
+                RequiresRelogin = false,
+                Message = "Henüz mentor başvurunuz bulunmuyor."
+            };
+        }
+
+        if (mentor.Approved)
+        {
+            return new MentorApplicationStatusDto
+            {
+                HasApplication = true,
+                ApplicationStatus = "Approved",
+                RequiresRelogin = true,
+                Message = "Mentor hesabınız onaylandı. Yeni yetkilerinizin aktif olması için tekrar giriş yapın."
+            };
+        }
+
+        return new MentorApplicationStatusDto
+        {
+            HasApplication = true,
+            ApplicationStatus = "Pending",
+            RequiresRelogin = false,
+            Message = "Mentor başvurunuz alındı. Admin onayı bekleniyor."
+        };
     }
 
     public async Task ApproveMentorAsync(Guid mentorId)
     {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         var mentor = await _mentorRepository.GetByIdAsync(mentorId);
         if (mentor == null)
             throw new Exception("Mentor bulunamadı.");
 
-        mentor.Approved = true;
-        await _mentorRepository.UpdateAsync(mentor);
+        if (mentor.Approved)
+            throw new Exception("Bu mentor zaten onaylanmış.");
 
-        // Mentor onay emaili gönder
+        var user = await _userRepository.GetByIdAsync(mentor.UserId);
+        if (user == null)
+            throw new Exception("Mentorun kullanıcı kaydı bulunamadı.");
+
+        mentor.Approved = true;
+        user.Role = Domain.Enums.UserRole.Mentor;
+
+        await _mentorRepository.UpdateAsync(mentor);
+        await _userRepository.UpdateAsync(user);
+
+        await transaction.CommitAsync();
+
+        // Mentor onay emaili gönder (hata olursa onay işlemini geri almaz)
         try
         {
-            var user = mentor.User ?? await _userRepository.GetByIdAsync(mentor.UserId);
-            if (user != null)
-            {
-                await _notificationService.SendMentorApprovalEmailAsync(user.Email, user.Name);
-            }
+            await _notificationService.SendMentorApprovalEmailAsync(user.Email, user.Name);
         }
         catch (Exception)
         {

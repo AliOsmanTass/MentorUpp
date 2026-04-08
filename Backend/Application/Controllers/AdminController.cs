@@ -1,20 +1,21 @@
-using Domain.Repositories;
 using Domain.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Application.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
     private readonly IMentorService _mentorService;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserService _userService;
 
-    public AdminController(IMentorService mentorService, IUserRepository userRepository)
+    public AdminController(IMentorService mentorService, IUserService userService)
     {
         _mentorService = mentorService;
-        _userRepository = userRepository;
+        _userService = userService;
     }
 
     [HttpPut("mentors/{id}/approve")]
@@ -23,7 +24,12 @@ public class AdminController : ControllerBase
         try
         {
             await _mentorService.ApproveMentorAsync(id);
-            return Ok(new { message = "Mentor onaylandı." });
+            return Ok(new
+            {
+                message = "Mentor onaylandı. Yeni yetkilerin aktif olması için kullanıcı tekrar giriş yapmalıdır.",
+                applicationStatus = "Approved",
+                requiresRelogin = true
+            });
         }
         catch (Exception ex)
         {
@@ -41,7 +47,7 @@ public class AdminController : ControllerBase
     [HttpGet("users")]
     public async Task<IActionResult> GetAllUsers()
     {
-        var users = await _userRepository.GetAllAsync();
+        var users = await _userService.GetAllUsersAsync();
         return Ok(users);
     }
 }

@@ -1,4 +1,4 @@
-using Application.DTOs;
+using Domain.DTOs;
 using Domain.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,8 +20,8 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var user = await _authService.RegisterAsync(dto);
-            return Ok(new { message = "Kayıt başarılı.", userId = user.Id });
+            var response = await _authService.RegisterAsync(dto);
+            return Ok(response);
         }
         catch (Exception ex)
         {
@@ -34,8 +34,8 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var user = await _authService.LoginAsync(dto);
-            return Ok(new { message = "Giriş başarılı.", userId = user.Id, role = user.Role.ToString() });
+            var response = await _authService.LoginAsync(dto);
+            return Ok(response);
         }
         catch (Exception ex)
         {

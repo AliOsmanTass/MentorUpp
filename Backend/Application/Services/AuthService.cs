@@ -1,4 +1,5 @@
-using Application.DTOs;
+using Application.Common.Interfaces;
+using Domain.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Repositories;
@@ -9,15 +10,20 @@ namespace Application.Services;
 public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
+    private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly INotificationService _notificationService;
 
-    public AuthService(IUserRepository userRepository, INotificationService notificationService)
+    public AuthService(
+        IUserRepository userRepository,
+        IJwtTokenGenerator jwtTokenGenerator,
+        INotificationService notificationService)
     {
         _userRepository = userRepository;
+        _jwtTokenGenerator = jwtTokenGenerator;
         _notificationService = notificationService;
     }
 
-    public async Task<User> RegisterAsync(RegisterDto dto)
+    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
     {
         var existingUser = await _userRepository.GetByEmailAsync(dto.Email);
         if (existingUser != null)
@@ -45,16 +51,16 @@ public class AuthService : IAuthService
             // Email gönderim hatası kayıt işlemini bloklamaz
         }
 
-        return user;
+        return _jwtTokenGenerator.GenerateToken(user);
     }
 
-    public async Task<User> LoginAsync(LoginDto dto)
+    public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
     {
         var user = await _userRepository.GetByEmailAsync(dto.Email);
         if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
             throw new Exception("Geçersiz e-posta veya şifre.");
 
-        return user;
+        return _jwtTokenGenerator.GenerateToken(user);
     }
 }
 

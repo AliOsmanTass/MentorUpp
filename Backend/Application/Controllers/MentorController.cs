@@ -1,6 +1,9 @@
-using Application.DTOs;
+using Domain.DTOs;
 using Domain.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Application.Controllers;
 
@@ -16,6 +19,7 @@ public class MentorController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetMentors()
     {
         var mentors = await _mentorService.GetApprovedMentorsAsync();
@@ -23,6 +27,7 @@ public class MentorController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetMentor(Guid id)
     {
         var mentor = await _mentorService.GetMentorByIdAsync(id);
@@ -33,16 +38,45 @@ public class MentorController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateMentorProfile([FromQuery] Guid userId, [FromBody] MentorDto dto)
+    [Authorize]
+    public async Task<IActionResult> CreateMentorProfile([FromBody] MentorDto dto)
     {
         try
         {
+            if (!TryGetCurrentUserId(out var userId))
+                return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
+
             var mentor = await _mentorService.CreateMentorProfileAsync(userId, dto);
-            return Ok(new { message = "Mentor profili oluşturuldu.", mentorId = mentor.Id });
+            return Ok(new
+            {
+                message = "Mentor başvurunuz alındı. Admin onayı bekleniyor.",
+                mentorId = mentor.Id,
+                applicationStatus = "Pending",
+                requiresRelogin = false
+            });
         }
         catch (Exception ex)
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    [HttpGet("application-status")]
+    [Authorize]
+    public async Task<IActionResult> GetApplicationStatus()
+    {
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
+
+        var status = await _mentorService.GetMyApplicationStatusAsync(userId);
+        return Ok(status);
+    }
+
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        return Guid.TryParse(userIdValue, out userId);
     }
 }
