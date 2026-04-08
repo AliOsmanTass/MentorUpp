@@ -8,6 +8,15 @@ public interface IAppointmentRepository
     Task<IEnumerable<Appointment>> GetAllAsync();
     Task<IEnumerable<Appointment>> GetByMentorIdAsync(Guid mentorId);
     Task<IEnumerable<Appointment>> GetByMenteeIdAsync(Guid menteeId);
+
+    /// <summary>
+    /// Onaylı, hatırlatma gönderilmemiş randevular; slot başlangıcı verilen pencerede (ör. ~24 saat önce).
+    /// </summary>
+    Task<IReadOnlyList<Appointment>> GetApprovedPendingRemindersAsync(
+        DateTime utcNow,
+        TimeSpan reminderLeadTime,
+        TimeSpan windowTolerance);
+
     Task AddAsync(Appointment appointment);
     Task UpdateAsync(Appointment appointment);
     Task DeleteAsync(Guid id);

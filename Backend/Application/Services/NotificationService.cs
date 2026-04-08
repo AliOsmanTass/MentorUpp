@@ -34,15 +34,37 @@ public class NotificationService : INotificationService
         await _emailService.SendEmailAsync(mentorEmail, "Yeni Randevu Talebi 📅", body);
     }
 
-    public async Task SendAppointmentApprovedEmailAsync(string menteeEmail, string mentorName, DateTime startTime)
+    public async Task NotifyAppointmentApprovedAsync(
+        string mentorEmail,
+        string menteeEmail,
+        string mentorName,
+        string menteeName,
+        DateTime startTime)
     {
-        var body = EmailTemplates.AppointmentApprovedEmail(mentorName, startTime);
-        await _emailService.SendEmailAsync(menteeEmail, "Randevunuz Onaylandı! 🎉", body);
+        var menteeBody = EmailTemplates.AppointmentApprovedEmail(mentorName, startTime);
+        await _emailService.SendEmailAsync(menteeEmail, "Randevunuz Onaylandı! 🎉", menteeBody);
+
+        var mentorBody = EmailTemplates.AppointmentApprovedForMentorEmail(menteeName, startTime);
+        await _emailService.SendEmailAsync(mentorEmail, "Randevu talebiniz onaylandı 📅", mentorBody);
     }
 
     public async Task SendAppointmentCancelledEmailAsync(string toEmail, string cancelledBy, DateTime startTime)
     {
         var body = EmailTemplates.AppointmentCancelledEmail(cancelledBy, startTime);
         await _emailService.SendEmailAsync(toEmail, "Randevu İptal Edildi ❌", body);
+    }
+
+    public async Task SendAppointmentReminderEmailsAsync(
+        string mentorEmail,
+        string menteeEmail,
+        string mentorName,
+        string menteeName,
+        DateTime startTime)
+    {
+        var mentorBody = EmailTemplates.AppointmentReminderForMentorEmail(menteeName, startTime);
+        await _emailService.SendEmailAsync(mentorEmail, "Yarın randevunuz var ⏰", mentorBody);
+
+        var menteeBody = EmailTemplates.AppointmentReminderForMenteeEmail(mentorName, startTime);
+        await _emailService.SendEmailAsync(menteeEmail, "Yarın randevunuz var ⏰", menteeBody);
     }
 }

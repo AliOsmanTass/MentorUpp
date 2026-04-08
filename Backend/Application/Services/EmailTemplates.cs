@@ -109,6 +109,33 @@ public static class EmailTemplates
         </html>";
     }
 
+    public static string AppointmentApprovedForMentorEmail(string menteeName, DateTime startTime)
+    {
+        return $@"
+        <html>
+        <head>{BaseStyle}</head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <h1>📅 Randevu onaylandı</h1>
+                </div>
+                <div class='content'>
+                    <h2>Randevu talebini onayladınız</h2>
+                    <div class='info-box'>
+                        <p><strong>Mentee:</strong> {menteeName}</p>
+                        <p><strong>Tarih:</strong> {startTime:dd MMMM yyyy}</p>
+                        <p><strong>Saat:</strong> {startTime:HH:mm}</p>
+                    </div>
+                    <p>Randevu saatinde hazır olun. İyi görüşmeler!</p>
+                </div>
+                <div class='footer'>
+                    <p>© 2026 MentorUpp — Bitirme Tezi Projesi</p>
+                </div>
+            </div>
+        </body>
+        </html>";
+    }
+
     public static string AppointmentApprovedEmail(string mentorName, DateTime startTime)
     {
         return $@"
@@ -127,6 +154,60 @@ public static class EmailTemplates
                         <p><strong>Saat:</strong> {startTime:HH:mm}</p>
                     </div>
                     <p>Randevu saatinde hazır olun. İyi görüşmeler!</p>
+                </div>
+                <div class='footer'>
+                    <p>© 2026 MentorUpp — Bitirme Tezi Projesi</p>
+                </div>
+            </div>
+        </body>
+        </html>";
+    }
+
+    public static string AppointmentReminderForMentorEmail(string menteeName, DateTime startTime)
+    {
+        return $@"
+        <html>
+        <head>{BaseStyle}</head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <h1>⏰ Randevu hatırlatması</h1>
+                </div>
+                <div class='content'>
+                    <h2>Yarın randevunuz var</h2>
+                    <div class='info-box'>
+                        <p><strong>Mentee:</strong> {menteeName}</p>
+                        <p><strong>Tarih:</strong> {startTime:dd MMMM yyyy}</p>
+                        <p><strong>Saat:</strong> {startTime:HH:mm}</p>
+                    </div>
+                    <p>Platform üzerinden randevu detaylarını kontrol edebilirsiniz.</p>
+                </div>
+                <div class='footer'>
+                    <p>© 2026 MentorUpp — Bitirme Tezi Projesi</p>
+                </div>
+            </div>
+        </body>
+        </html>";
+    }
+
+    public static string AppointmentReminderForMenteeEmail(string mentorName, DateTime startTime)
+    {
+        return $@"
+        <html>
+        <head>{BaseStyle}</head>
+        <body>
+            <div class='container'>
+                <div class='header'>
+                    <h1>⏰ Randevu hatırlatması</h1>
+                </div>
+                <div class='content'>
+                    <h2>Yarın randevunuz var</h2>
+                    <div class='info-box'>
+                        <p><strong>Mentor:</strong> {mentorName}</p>
+                        <p><strong>Tarih:</strong> {startTime:dd MMMM yyyy}</p>
+                        <p><strong>Saat:</strong> {startTime:HH:mm}</p>
+                    </div>
+                    <p>Platform üzerinden randevu detaylarını kontrol edebilirsiniz.</p>
                 </div>
                 <div class='footer'>
                     <p>© 2026 MentorUpp — Bitirme Tezi Projesi</p>

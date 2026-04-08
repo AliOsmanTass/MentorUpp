@@ -19,6 +19,10 @@ public class MentorConfiguration : IEntityTypeConfiguration<Mentor>
         builder.Property(m => m.Price)
             .HasColumnType("decimal(18,2)");
 
+        builder.Property(m => m.ExperienceLevel)
+            .HasConversion<int>()
+            .HasDefaultValue(Domain.Enums.Level.Beginner);
+
         builder.Property(m => m.Approved)
             .HasDefaultValue(false);
 

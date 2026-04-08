@@ -11,6 +11,7 @@ public class Appointment
     public AppointmentStatus Status { get; set; }
     public string? Note { get; set; }
     public string? ZoomLink { get; set; }
+    public bool ReminderSent { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     // Navigation
