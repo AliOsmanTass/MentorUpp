@@ -89,8 +89,12 @@ public class AppointmentService : IAppointmentService
             var slot = await _slotRepository.GetByIdAsync(appointment.SlotId);
             if (mentee != null && mentor?.User != null && slot != null)
             {
-                await _notificationService.SendAppointmentApprovedEmailAsync(
-                    mentee.Email, mentor.User.Name, slot.StartTime);
+                await _notificationService.NotifyAppointmentApprovedAsync(
+                    mentor.User.Email,
+                    mentee.Email,
+                    mentor.User.Name,
+                    mentee.Name,
+                    slot.StartTime);
             }
         }
         catch (Exception)
@@ -128,9 +132,9 @@ public class AppointmentService : IAppointmentService
             if (mentee != null && mentor?.User != null)
             {
                 await _notificationService.SendAppointmentCancelledEmailAsync(
-                    mentee.Email, "Mentor", startTime);
+                    mentee.Email, $"{mentor.User.Name} (Mentor)", startTime);
                 await _notificationService.SendAppointmentCancelledEmailAsync(
-                    mentor.User.Email, "Mentee", startTime);
+                    mentor.User.Email, $"{mentee.Name} (Mentee)", startTime);
             }
         }
         catch (Exception)

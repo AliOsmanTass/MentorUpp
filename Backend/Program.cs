@@ -33,6 +33,7 @@ builder.Services.Configure<EmailSettings>(
 builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
+builder.Services.AddHostedService<AppointmentReminderBackgroundService>();
 
 // ─── Controllers & JSON ─────────────────────────────────────────────
 builder.Services.AddControllers()

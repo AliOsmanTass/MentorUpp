@@ -20,6 +20,9 @@ public class AppointmentConfiguration : IEntityTypeConfiguration<Appointment>
         builder.Property(a => a.ZoomLink)
             .HasMaxLength(500);
 
+        builder.Property(a => a.ReminderSent)
+            .HasDefaultValue(false);
+
         builder.Property(a => a.CreatedAt)
             .HasDefaultValueSql("NOW()");
 
