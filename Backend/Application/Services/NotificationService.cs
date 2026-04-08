@@ -1,4 +1,5 @@
 using Domain.Services;
+using Infrastructure.Email;
 
 namespace Application.Services;
 

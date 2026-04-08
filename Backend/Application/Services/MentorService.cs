@@ -138,9 +138,6 @@ public class MentorService : IMentorService
 
         await transaction.CommitAsync();
 
-        await _userRepository.UpdateAsync(user);
-        await transaction.CommitAsync();
-
         // Mentor onay emaili gönder (hata olursa onay işlemini geri almaz)
         try
         {
