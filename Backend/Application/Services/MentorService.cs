@@ -48,6 +48,19 @@ public class MentorService : IMentorService
         return mentor == null ? null : _mapper.Map<MentorResponseDto>(mentor);
     }
 
+    public async Task<PagedResult<MentorResponseDto>> SearchAsync(MentorSearchDto search)
+    {
+        var result = await _mentorRepository.SearchAsync(search);
+
+        return new PagedResult<MentorResponseDto>
+        {
+            Items = _mapper.Map<IEnumerable<MentorResponseDto>>(result.Items),
+            TotalCount = result.TotalCount,
+            Page = result.Page,
+            PageSize = result.PageSize
+        };
+    }
+
     public async Task<MentorResponseDto> CreateMentorProfileAsync(Guid userId, MentorDto dto)
     {
         var user = await _userRepository.GetByIdAsync(userId);
