@@ -52,4 +52,32 @@ public class BookingController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    [HttpPut("{id}/approve")]
+    public async Task<IActionResult> ApproveBooking(Guid id, [FromQuery] Guid mentorUserId)
+    {
+        try
+        {
+            await _bookingService.ApproveBookingAsync(id, mentorUserId);
+            return Ok(new { message = "Rezervasyon onaylandi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("{id}/reject")]
+    public async Task<IActionResult> RejectBooking(Guid id, [FromQuery] Guid mentorUserId)
+    {
+        try
+        {
+            await _bookingService.RejectBookingAsync(id, mentorUserId);
+            return Ok(new { message = "Rezervasyon reddedildi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

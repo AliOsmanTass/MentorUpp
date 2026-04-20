@@ -2,6 +2,8 @@ using Domain.DTOs;
 using Domain.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Application.Controllers;
 
@@ -53,5 +55,49 @@ public class AuthBookingController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    [HttpPut("{id}/approve")]
+    [Authorize(Roles = "Mentor")]
+    public async Task<IActionResult> ApproveBooking(Guid id)
+    {
+        try
+        {
+            if (!TryGetCurrentUserId(out var userId))
+                return Unauthorized(new { message = "Kullanici kimligi token icinde bulunamadi." });
+
+            await _bookingService.ApproveBookingAsync(id, userId);
+            return Ok(new { message = "Rezervasyon onaylandi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("{id}/reject")]
+    [Authorize(Roles = "Mentor")]
+    public async Task<IActionResult> RejectBooking(Guid id)
+    {
+        try
+        {
+            if (!TryGetCurrentUserId(out var userId))
+                return Unauthorized(new { message = "Kullanici kimligi token icinde bulunamadi." });
+
+            await _bookingService.RejectBookingAsync(id, userId);
+            return Ok(new { message = "Rezervasyon reddedildi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        return Guid.TryParse(userIdValue, out userId);
     }
 }
