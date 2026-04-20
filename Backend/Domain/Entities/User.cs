@@ -13,4 +13,5 @@ public class User
 
     // Navigation
     public Mentor? Mentor { get; set; }
+    public ICollection<Booking> MenteeBookings { get; set; } = new List<Booking>();
 }

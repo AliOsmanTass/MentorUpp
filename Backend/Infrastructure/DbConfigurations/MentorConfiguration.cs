@@ -41,6 +41,11 @@ public class MentorConfiguration : IEntityTypeConfiguration<Mentor>
             .HasForeignKey(a => a.MentorId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasMany(m => m.Bookings)
+            .WithOne(b => b.Mentor)
+            .HasForeignKey(b => b.MentorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasMany(m => m.Reviews)
             .WithOne(r => r.Mentor)
             .HasForeignKey(r => r.MentorId)
