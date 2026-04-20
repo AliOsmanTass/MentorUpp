@@ -33,6 +33,12 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.Slot.EndTime))
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Slot.Mentor.Price));
 
+        // Booking Mappings
+        CreateMap<Booking, BookingResponseDto>()
+            .ForMember(dest => dest.MentorName, opt => opt.MapFrom(src => src.Mentor.User.Name))
+            .ForMember(dest => dest.MenteeName, opt => opt.MapFrom(src => src.Mentee.Name))
+            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Mentor.Price));
+
         // Review Mappings
         CreateMap<Review, ReviewResponseDto>()
             .ForMember(dest => dest.MenteeName, opt => opt.MapFrom(src => src.Mentee.Name));
