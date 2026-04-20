@@ -34,7 +34,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 // ─── AutoMapper ─────────────────────────────────────────────────────
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
 
 // ─── JWT Authentication (Extension Method - Clean Architecture) ─────
 builder.Services.AddJwtAuthentication(builder.Configuration);
