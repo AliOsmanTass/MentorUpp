@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<Mentor> Mentors => Set<Mentor>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<MentorCategory> MentorCategories => Set<MentorCategory>();
+    public DbSet<MentorAvailability> MentorAvailabilities => Set<MentorAvailability>();
     public DbSet<MentorSlot> Slots => Set<MentorSlot>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Booking> Bookings => Set<Booking>();

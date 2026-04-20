@@ -10,17 +10,23 @@ namespace Application.Services;
 public class BookingService : IBookingService
 {
     private readonly IBookingRepository _bookingRepository;
+    private readonly IAppointmentRepository _appointmentRepository;
+    private readonly ISlotRepository _slotRepository;
     private readonly IMentorRepository _mentorRepository;
     private readonly IUserRepository _userRepository;
     private readonly IMapper _mapper;
 
     public BookingService(
         IBookingRepository bookingRepository,
+        IAppointmentRepository appointmentRepository,
+        ISlotRepository slotRepository,
         IMentorRepository mentorRepository,
         IUserRepository userRepository,
         IMapper mapper)
     {
         _bookingRepository = bookingRepository;
+        _appointmentRepository = appointmentRepository;
+        _slotRepository = slotRepository;
         _mentorRepository = mentorRepository;
         _userRepository = userRepository;
         _mapper = mapper;
@@ -40,6 +46,21 @@ public class BookingService : IBookingService
 
         if (mentor.UserId == mentee.Id)
             throw new Exception("Kendinize rezervasyon talebi olusturamazsiniz.");
+
+        var slot = await _slotRepository.GetAvailableSlotForMentorAsync(
+            dto.MentorId,
+            dto.StartTime,
+            dto.EndTime);
+        if (slot == null)
+            throw new Exception("Mentor bu zaman araliginda uygun degil.");
+
+        var hasAppointmentOverlap = await _appointmentRepository.HasOverlapAsync(
+            dto.MentorId,
+            dto.MenteeId,
+            dto.StartTime,
+            dto.EndTime);
+        if (hasAppointmentOverlap)
+            throw new Exception("Secilen saat araliginda baska bir randevu var.");
 
         var hasOverlap = await _bookingRepository.HasOverlapAsync(
             dto.MentorId,
@@ -62,6 +83,9 @@ public class BookingService : IBookingService
         };
 
         await _bookingRepository.AddAsync(booking);
+
+        slot.Status = SlotStatus.Blocked;
+        await _slotRepository.UpdateAsync(slot);
 
         var createdBooking = await _bookingRepository.GetByIdAsync(booking.Id);
         return _mapper.Map<BookingResponseDto>(createdBooking);
@@ -131,8 +155,26 @@ public class BookingService : IBookingService
         if (hasApprovedOverlap)
             throw new Exception("Bu zaman araliginda onayli rezervasyon bulunuyor.");
 
+        var hasAppointmentOverlap = await _appointmentRepository.HasOverlapAsync(
+            booking.MentorId,
+            booking.MenteeId,
+            booking.StartTime,
+            booking.EndTime);
+        if (hasAppointmentOverlap)
+            throw new Exception("Bu zaman araliginda baska bir randevu var.");
+
+        var slot = await _slotRepository.GetByMentorAndTimeAsync(
+            booking.MentorId,
+            booking.StartTime,
+            booking.EndTime);
+        if (slot == null)
+            throw new Exception("Slot bulunamadi.");
+
         booking.Status = BookingStatus.Approved;
         await _bookingRepository.UpdateAsync(booking);
+
+        slot.Status = SlotStatus.Booked;
+        await _slotRepository.UpdateAsync(slot);
 
         return _mapper.Map<BookingResponseDto>(booking);
     }
@@ -161,6 +203,16 @@ public class BookingService : IBookingService
 
         booking.Status = BookingStatus.Rejected;
         await _bookingRepository.UpdateAsync(booking);
+
+        var slot = await _slotRepository.GetByMentorAndTimeAsync(
+            booking.MentorId,
+            booking.StartTime,
+            booking.EndTime);
+        if (slot != null && slot.Status == SlotStatus.Blocked)
+        {
+            slot.Status = SlotStatus.Available;
+            await _slotRepository.UpdateAsync(slot);
+        }
 
         return _mapper.Map<BookingResponseDto>(booking);
     }
