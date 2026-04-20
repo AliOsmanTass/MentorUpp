@@ -26,6 +26,14 @@ public class MentorController : ControllerBase
         return Ok(mentors);
     }
 
+    [HttpGet("search")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SearchMentors([FromQuery] MentorSearchDto search)
+    {
+        var result = await _mentorService.SearchAsync(search);
+        return Ok(result);
+    }
+
     [HttpGet("{id}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetMentor(Guid id)
