@@ -17,6 +17,7 @@ public class Mentor
     // Navigation
     public User User { get; set; } = null!;
     public ICollection<MentorCategory> MentorCategories { get; set; } = new List<MentorCategory>();
+    public ICollection<MentorAvailability> Availabilities { get; set; } = new List<MentorAvailability>();
     public ICollection<MentorSlot> Slots { get; set; } = new List<MentorSlot>();
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();

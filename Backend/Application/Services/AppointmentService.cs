@@ -10,27 +10,51 @@ namespace Application.Services;
 public class AppointmentService : IAppointmentService
 {
     private readonly IAppointmentRepository _appointmentRepository;
+    private readonly IBookingRepository _bookingRepository;
     private readonly ISlotRepository _slotRepository;
     private readonly IMapper _mapper;
 
     public AppointmentService(
         IAppointmentRepository appointmentRepository,
+        IBookingRepository bookingRepository,
         ISlotRepository slotRepository,
         IMapper mapper)
     {
         _appointmentRepository = appointmentRepository;
+        _bookingRepository = bookingRepository;
         _slotRepository = slotRepository;
         _mapper = mapper;
     }
 
     public async Task<AppointmentResponseDto> CreateAppointmentAsync(AppointmentDto dto)
     {
+        ValidateAppointmentRequest(dto);
+
         var slot = await _slotRepository.GetByIdAsync(dto.SlotId);
         if (slot == null)
             throw new Exception("Slot bulunamadı.");
 
+        if (slot.MentorId != dto.MentorId)
+            throw new Exception("Slot mentor ile eslesmiyor.");
+
         if (slot.Status != SlotStatus.Available)
             throw new Exception("Bu slot uygun değil.");
+
+        var hasAppointmentOverlap = await _appointmentRepository.HasOverlapAsync(
+            dto.MentorId,
+            dto.MenteeId,
+            slot.StartTime,
+            slot.EndTime);
+        if (hasAppointmentOverlap)
+            throw new Exception("Bu zaman araliginda baska bir randevu var.");
+
+        var hasApprovedBookingOverlap = await _bookingRepository.HasApprovedOverlapAsync(
+            dto.MentorId,
+            dto.MenteeId,
+            slot.StartTime,
+            slot.EndTime);
+        if (hasApprovedBookingOverlap)
+            throw new Exception("Bu zaman araliginda onayli rezervasyon var.");
 
         var appointment = new Appointment
         {
@@ -93,5 +117,20 @@ public class AppointmentService : IAppointmentService
     {
         var appointments = await _appointmentRepository.GetByMenteeIdAsync(menteeId);
         return _mapper.Map<IEnumerable<AppointmentResponseDto>>(appointments);
+    }
+
+    private static void ValidateAppointmentRequest(AppointmentDto dto)
+    {
+        if (dto.MentorId == Guid.Empty)
+            throw new Exception("Mentor kimligi zorunludur.");
+
+        if (dto.MenteeId == Guid.Empty)
+            throw new Exception("Mentee kimligi zorunludur.");
+
+        if (dto.SlotId == Guid.Empty)
+            throw new Exception("Slot kimligi zorunludur.");
+
+        if (dto.Note != null && dto.Note.Length > 500)
+            throw new Exception("Not en fazla 500 karakter olabilir.");
     }
 }

@@ -198,6 +198,35 @@ namespace MentorUpp.Migrations
                     b.ToTable("Mentors");
                 });
 
+            modelBuilder.Entity("Domain.Entities.MentorAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DayOfWeek")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("interval");
+
+                    b.Property<Guid>("MentorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("interval");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MentorId");
+
+                    b.ToTable("MentorAvailabilities");
+                });
+
             modelBuilder.Entity("Domain.Entities.MentorCategory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -382,6 +411,17 @@ namespace MentorUpp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.MentorAvailability", b =>
+                {
+                    b.HasOne("Domain.Entities.Mentor", "Mentor")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("MentorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Mentor");
+                });
+
             modelBuilder.Entity("Domain.Entities.MentorCategory", b =>
                 {
                     b.HasOne("Domain.Entities.Category", "Category")
@@ -439,6 +479,8 @@ namespace MentorUpp.Migrations
             modelBuilder.Entity("Domain.Entities.Mentor", b =>
                 {
                     b.Navigation("Appointments");
+
+                    b.Navigation("Availabilities");
 
                     b.Navigation("Bookings");
 

@@ -39,6 +39,12 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.MenteeName, opt => opt.MapFrom(src => src.Mentee.Name))
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Mentor.Price));
 
+        // Mentor Availability Mappings
+        CreateMap<MentorAvailability, MentorAvailabilityResponseDto>();
+
+        // Slot Mappings
+        CreateMap<MentorSlot, MentorSlotResponseDto>();
+
         // Review Mappings
         CreateMap<Review, ReviewResponseDto>()
             .ForMember(dest => dest.MenteeName, opt => opt.MapFrom(src => src.Mentee.Name));
