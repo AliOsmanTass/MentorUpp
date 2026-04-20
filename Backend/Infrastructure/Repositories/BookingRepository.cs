@@ -47,6 +47,19 @@ public class BookingRepository : IBookingRepository
             && b.StartTime < endTime
             && b.EndTime > startTime);
 
+    public async Task<bool> HasApprovedOverlapAsync(
+        Guid mentorId,
+        Guid menteeId,
+        DateTime startTime,
+        DateTime endTime,
+        Guid excludeBookingId)
+        => await _context.Bookings.AnyAsync(b =>
+            b.Id != excludeBookingId
+            && (b.MentorId == mentorId || b.MenteeId == menteeId)
+            && b.Status == BookingStatus.Approved
+            && b.StartTime < endTime
+            && b.EndTime > startTime);
+
     public async Task AddAsync(Booking booking)
     {
         await _context.Bookings.AddAsync(booking);

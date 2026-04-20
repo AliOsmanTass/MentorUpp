@@ -100,6 +100,71 @@ public class BookingService : IBookingService
         return _mapper.Map<IEnumerable<BookingResponseDto>>(bookings);
     }
 
+    public async Task<BookingResponseDto> ApproveBookingAsync(Guid bookingId, Guid mentorUserId)
+    {
+        if (bookingId == Guid.Empty)
+            throw new Exception("Rezervasyon kimligi zorunludur.");
+
+        if (mentorUserId == Guid.Empty)
+            throw new Exception("Mentor kullanici kimligi zorunludur.");
+
+        var mentor = await _mentorRepository.GetByUserIdAsync(mentorUserId);
+        if (mentor == null || !mentor.Approved)
+            throw new Exception("Mentor kaydi bulunamadi.");
+
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+        if (booking == null)
+            throw new Exception("Rezervasyon bulunamadi.");
+
+        if (booking.MentorId != mentor.Id)
+            throw new Exception("Bu rezervasyon size ait degil.");
+
+        if (booking.Status != BookingStatus.Pending)
+            throw new Exception("Rezervasyon zaten sonuclandi.");
+
+        var hasApprovedOverlap = await _bookingRepository.HasApprovedOverlapAsync(
+            booking.MentorId,
+            booking.MenteeId,
+            booking.StartTime,
+            booking.EndTime,
+            booking.Id);
+        if (hasApprovedOverlap)
+            throw new Exception("Bu zaman araliginda onayli rezervasyon bulunuyor.");
+
+        booking.Status = BookingStatus.Approved;
+        await _bookingRepository.UpdateAsync(booking);
+
+        return _mapper.Map<BookingResponseDto>(booking);
+    }
+
+    public async Task<BookingResponseDto> RejectBookingAsync(Guid bookingId, Guid mentorUserId)
+    {
+        if (bookingId == Guid.Empty)
+            throw new Exception("Rezervasyon kimligi zorunludur.");
+
+        if (mentorUserId == Guid.Empty)
+            throw new Exception("Mentor kullanici kimligi zorunludur.");
+
+        var mentor = await _mentorRepository.GetByUserIdAsync(mentorUserId);
+        if (mentor == null || !mentor.Approved)
+            throw new Exception("Mentor kaydi bulunamadi.");
+
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+        if (booking == null)
+            throw new Exception("Rezervasyon bulunamadi.");
+
+        if (booking.MentorId != mentor.Id)
+            throw new Exception("Bu rezervasyon size ait degil.");
+
+        if (booking.Status != BookingStatus.Pending)
+            throw new Exception("Rezervasyon zaten sonuclandi.");
+
+        booking.Status = BookingStatus.Rejected;
+        await _bookingRepository.UpdateAsync(booking);
+
+        return _mapper.Map<BookingResponseDto>(booking);
+    }
+
     private static void ValidateBookingRequest(BookingDto dto)
     {
         if (dto.MentorId == Guid.Empty)
