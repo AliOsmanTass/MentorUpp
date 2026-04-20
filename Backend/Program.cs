@@ -22,6 +22,7 @@ builder.Services.AddScoped<IMentorRepository, MentorRepository>();
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<ISlotRepository, SlotRepository>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
 // ─── Services (DI) ─────────────────────────────────────────────────
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -29,6 +30,7 @@ builder.Services.AddScoped<IMentorService, MentorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 // ─── Infrastructure Services ───────────────────────────────────────
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
