@@ -45,6 +45,18 @@ public class AppointmentRepository : IAppointmentRepository
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync();
 
+    public async Task<bool> HasOverlapAsync(
+        Guid mentorId,
+        Guid menteeId,
+        DateTime startTime,
+        DateTime endTime)
+        => await _context.Appointments.AnyAsync(a =>
+            (a.MentorId == mentorId || a.MenteeId == menteeId)
+            && a.Status != AppointmentStatus.Cancelled
+            && a.Status != AppointmentStatus.Completed
+            && a.Slot.StartTime < endTime
+            && a.Slot.EndTime > startTime);
+
     public async Task<IReadOnlyList<Appointment>> GetApprovedPendingRemindersAsync(
         DateTime utcNow,
         TimeSpan reminderLeadTime,

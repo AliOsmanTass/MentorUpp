@@ -8,6 +8,7 @@ public interface IAppointmentRepository
     Task<IEnumerable<Appointment>> GetAllAsync();
     Task<IEnumerable<Appointment>> GetByMentorIdAsync(Guid mentorId);
     Task<IEnumerable<Appointment>> GetByMenteeIdAsync(Guid menteeId);
+    Task<bool> HasOverlapAsync(Guid mentorId, Guid menteeId, DateTime startTime, DateTime endTime);
 
     /// <summary>
     /// Onaylı, hatırlatma gönderilmemiş randevular; slot başlangıcı verilen pencerede (ör. ~24 saat önce).

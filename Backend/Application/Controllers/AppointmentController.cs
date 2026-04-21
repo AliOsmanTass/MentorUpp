@@ -1,6 +1,5 @@
 using Domain.DTOs;
 using Domain.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,7 +8,6 @@ namespace Application.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class AppointmentController : ControllerBase
 {
     private readonly IAppointmentService _appointmentService;

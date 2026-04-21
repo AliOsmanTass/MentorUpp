@@ -19,15 +19,20 @@ public class MentorController : ControllerBase
     }
 
     [HttpGet]
-    [AllowAnonymous]
     public async Task<IActionResult> GetMentors()
     {
         var mentors = await _mentorService.GetApprovedMentorsAsync();
         return Ok(mentors);
     }
 
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchMentors([FromQuery] MentorSearchDto search)
+    {
+        var result = await _mentorService.SearchAsync(search);
+        return Ok(result);
+    }
+
     [HttpGet("{id}")]
-    [AllowAnonymous]
     public async Task<IActionResult> GetMentor(Guid id)
     {
         var mentor = await _mentorService.GetMentorByIdAsync(id);
@@ -38,14 +43,10 @@ public class MentorController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
-    public async Task<IActionResult> CreateMentorProfile([FromBody] MentorDto dto)
+    public async Task<IActionResult> CreateMentorProfile([FromQuery] Guid userId, [FromBody] MentorDto dto)
     {
         try
         {
-            if (!TryGetCurrentUserId(out var userId))
-                return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
-
             var mentor = await _mentorService.CreateMentorProfileAsync(userId, dto);
             return Ok(new
             {
@@ -61,13 +62,9 @@ public class MentorController : ControllerBase
         }
     }
 
-    [HttpGet("application-status")]
-    [Authorize]
-    public async Task<IActionResult> GetApplicationStatus()
+    [HttpGet("application-status/{userId}")]
+    public async Task<IActionResult> GetApplicationStatus(Guid userId)
     {
-        if (!TryGetCurrentUserId(out var userId))
-            return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
-
         var status = await _mentorService.GetMyApplicationStatusAsync(userId);
         return Ok(status);
     }

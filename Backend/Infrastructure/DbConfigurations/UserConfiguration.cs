@@ -35,5 +35,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithOne(m => m.User)
             .HasForeignKey<Mentor>(m => m.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(u => u.MenteeBookings)
+            .WithOne(b => b.Mentee)
+            .HasForeignKey(b => b.MenteeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
