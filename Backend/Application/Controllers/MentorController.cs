@@ -72,6 +72,21 @@ public class MentorController : ControllerBase
         return Ok(status);
     }
 
+    [HttpPut("{id}/categories")]
+    [Authorize]
+    public async Task<IActionResult> AssignCategories(Guid id, [FromBody] List<MentorCategoryDto> categories)
+    {
+        try
+        {
+            await _mentorService.AssignCategoriesAsync(id, categories);
+            return Ok(new { message = "Kategoriler güncellendi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     private bool TryGetCurrentUserId(out Guid userId)
     {
         var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier)

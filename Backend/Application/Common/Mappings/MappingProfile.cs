@@ -11,17 +11,24 @@ public class MappingProfile : Profile
         // User Mappings
         CreateMap<User, UserResponseDto>();
 
+        // Category Mappings
+        CreateMap<Category, CategoryResponseDto>();
+        CreateMap<MentorCategory, MentorCategoryResponseDto>()
+            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name));
+
         // Mentor Mappings
         CreateMap<Mentor, MentorResponseDto>()
             .ForMember(dest => dest.UserId, opt => opt.MapFrom(src => src.UserId))
             .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.Name))
             .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User.Email))
             .ForMember(dest => dest.IsApproved, opt => opt.MapFrom(src => src.Approved))
-            .ForMember(dest => dest.AverageRating, opt => opt.MapFrom(src => 
-                src.Reviews != null && src.Reviews.Count > 0 
-                    ? (decimal?)src.Reviews.Average(r => (decimal)r.Rating) 
+            .ForMember(dest => dest.ExperienceLevel, opt => opt.MapFrom(src => src.ExperienceLevel))
+            .ForMember(dest => dest.Categories, opt => opt.MapFrom(src => src.MentorCategories))
+            .ForMember(dest => dest.AverageRating, opt => opt.MapFrom(src =>
+                src.Reviews != null && src.Reviews.Count > 0
+                    ? (decimal?)src.Reviews.Average(r => (decimal)r.Rating)
                     : null))
-            .ForMember(dest => dest.ReviewCount, opt => opt.MapFrom(src => 
+            .ForMember(dest => dest.ReviewCount, opt => opt.MapFrom(src =>
                 src.Reviews != null ? src.Reviews.Count : 0));
 
         // Appointment Mappings

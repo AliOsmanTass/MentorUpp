@@ -2,6 +2,8 @@ using Domain.DTOs;
 using Domain.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Application.Controllers;
 
@@ -71,5 +73,22 @@ public class AppointmentController : ControllerBase
     {
         var appointments = await _appointmentService.GetByMenteeIdAsync(menteeId);
         return Ok(appointments);
+    }
+
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMyBookings([FromQuery] string? filter)
+    {
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
+
+        var appointments = await _appointmentService.GetMyBookingsAsync(userId, filter);
+        return Ok(appointments);
+    }
+
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                 ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+        return Guid.TryParse(value, out userId);
     }
 }

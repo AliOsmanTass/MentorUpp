@@ -11,7 +11,9 @@ public class MentorResponseDto
     public string? Bio { get; set; }
     public string? CvUrl { get; set; }
     public decimal Price { get; set; }
+    public Level ExperienceLevel { get; set; }
     public bool IsApproved { get; set; }
     public decimal? AverageRating { get; set; }
     public int ReviewCount { get; set; }
+    public List<MentorCategoryResponseDto> Categories { get; set; } = new();
 }

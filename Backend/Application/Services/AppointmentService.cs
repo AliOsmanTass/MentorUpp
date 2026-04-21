@@ -12,15 +12,18 @@ public class AppointmentService : IAppointmentService
     private readonly IAppointmentRepository _appointmentRepository;
     private readonly ISlotRepository _slotRepository;
     private readonly IMapper _mapper;
+    private readonly INotificationService _notificationService;
 
     public AppointmentService(
         IAppointmentRepository appointmentRepository,
         ISlotRepository slotRepository,
-        IMapper mapper)
+        IMapper mapper,
+        INotificationService notificationService)
     {
         _appointmentRepository = appointmentRepository;
         _slotRepository = slotRepository;
         _mapper = mapper;
+        _notificationService = notificationService;
     }
 
     public async Task<AppointmentResponseDto> CreateAppointmentAsync(AppointmentDto dto)
@@ -49,6 +52,16 @@ public class AppointmentService : IAppointmentService
         await _appointmentRepository.AddAsync(appointment);
         
         var createdAppointment = await _appointmentRepository.GetByIdAsync(appointment.Id);
+
+        try
+        {
+            await _notificationService.SendAppointmentCreatedEmailAsync(
+                createdAppointment!.Mentor.User.Email,
+                createdAppointment.Mentee.Name,
+                createdAppointment.Slot.StartTime);
+        }
+        catch (Exception) { }
+
         return _mapper.Map<AppointmentResponseDto>(createdAppointment);
     }
 
@@ -60,7 +73,18 @@ public class AppointmentService : IAppointmentService
 
         appointment.Status = AppointmentStatus.Approved;
         await _appointmentRepository.UpdateAsync(appointment);
-        
+
+        try
+        {
+            await _notificationService.NotifyAppointmentApprovedAsync(
+                appointment.Mentor.User.Email,
+                appointment.Mentee.Email,
+                appointment.Mentor.User.Name,
+                appointment.Mentee.Name,
+                appointment.Slot.StartTime);
+        }
+        catch (Exception) { }
+
         return _mapper.Map<AppointmentResponseDto>(appointment);
     }
 
@@ -80,6 +104,21 @@ public class AppointmentService : IAppointmentService
         }
 
         await _appointmentRepository.UpdateAsync(appointment);
+
+        try
+        {
+            await _notificationService.SendAppointmentCancelledEmailAsync(
+                appointment.Mentee.Email,
+                appointment.Mentor.User.Name,
+                appointment.Slot.StartTime);
+
+            await _notificationService.SendAppointmentCancelledEmailAsync(
+                appointment.Mentor.User.Email,
+                appointment.Mentee.Name,
+                appointment.Slot.StartTime);
+        }
+        catch (Exception) { }
+
         return _mapper.Map<AppointmentResponseDto>(appointment);
     }
 
@@ -93,5 +132,19 @@ public class AppointmentService : IAppointmentService
     {
         var appointments = await _appointmentRepository.GetByMenteeIdAsync(menteeId);
         return _mapper.Map<IEnumerable<AppointmentResponseDto>>(appointments);
+    }
+
+    public async Task<IEnumerable<AppointmentResponseDto>> GetMyBookingsAsync(Guid userId, string? filter)
+    {
+        var appointments = await _appointmentRepository.GetByMenteeIdAsync(userId);
+
+        var filtered = filter?.ToLowerInvariant() switch
+        {
+            "upcoming" => appointments.Where(a => a.Slot.StartTime > DateTime.UtcNow),
+            "past"     => appointments.Where(a => a.Slot.StartTime <= DateTime.UtcNow),
+            _          => appointments
+        };
+
+        return _mapper.Map<IEnumerable<AppointmentResponseDto>>(filtered);
     }
 }
