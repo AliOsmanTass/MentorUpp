@@ -20,11 +20,14 @@ import Layout from '../components/layout/Layout'
 import Login from '../pages/public/Login'
 import Register from '../pages/public/Register'
 
+// ─── Mentee sayfalar ─────────────────────────────────────────────────
+import Dashboard from '../pages/mentee/Dashboard'
+
 // ─── Placeholder sayfalar (ilerleyen adımlarda doldurulacak) ─────────
 const Home            = () => <Layout><div className="text-2xl font-semibold text-gray-700">Anasayfa</div></Layout>
 const MentorList      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentorlar</div></Layout>
 const MentorDetail    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Detay</div></Layout>
-const MenteeDashboard = () => <Layout><div className="text-2xl font-semibold text-gray-700">Dashboard</div></Layout>
+const MenteeDashboard = Dashboard
 const MyBookings      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Randevularım</div></Layout>
 const Profile         = () => <Layout><div className="text-2xl font-semibold text-gray-700">Profil</div></Layout>
 const MentorDashboard = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Dashboard</div></Layout>
