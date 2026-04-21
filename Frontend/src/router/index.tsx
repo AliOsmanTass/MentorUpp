@@ -22,13 +22,15 @@ import Register from '../pages/public/Register'
 
 // ─── Mentee sayfalar ─────────────────────────────────────────────────
 import Dashboard from '../pages/mentee/Dashboard'
+import MyBookings from '../pages/mentee/MyBookings'
+
+// ─── Public sayfalar (gerçek bileşenler) ─────────────────────────────
+import MentorList from '../pages/public/MentorList'
+import MentorDetail from '../pages/public/MentorDetail'
 
 // ─── Placeholder sayfalar (ilerleyen adımlarda doldurulacak) ─────────
 const Home            = () => <Layout><div className="text-2xl font-semibold text-gray-700">Anasayfa</div></Layout>
-const MentorList      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentorlar</div></Layout>
-const MentorDetail    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Detay</div></Layout>
 const MenteeDashboard = Dashboard
-const MyBookings      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Randevularım</div></Layout>
 const Profile         = () => <Layout><div className="text-2xl font-semibold text-gray-700">Profil</div></Layout>
 const MentorDashboard = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Dashboard</div></Layout>
 const IncomingBookings = () => <Layout><div className="text-2xl font-semibold text-gray-700">Gelen Talepler</div></Layout>

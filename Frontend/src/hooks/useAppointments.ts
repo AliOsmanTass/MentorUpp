@@ -5,9 +5,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { getMyBookings } from '../api/appointments'
 
-export function useMyBookings(filter?: 'upcoming' | 'past') {
+export function useMyBookings(filter: 'upcoming' | 'past') {
   return useQuery({
-    queryKey: ['appointments', 'my', filter],
+    queryKey: ['bookings', 'my', filter],
     queryFn: () => getMyBookings(filter),
   })
 }
