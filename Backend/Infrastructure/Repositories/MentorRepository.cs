@@ -49,6 +49,8 @@ public class MentorRepository : IMentorRepository
             .AsNoTracking()
             .Include(m => m.User)
             .Include(m => m.Reviews)
+            .Include(m => m.MentorCategories)
+                .ThenInclude(mc => mc.Category)
             .Where(m => m.Approved)
             .AsQueryable();
 

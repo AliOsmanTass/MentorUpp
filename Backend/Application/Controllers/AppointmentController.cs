@@ -11,10 +11,12 @@ namespace Application.Controllers;
 public class AppointmentController : ControllerBase
 {
     private readonly IAppointmentService _appointmentService;
+    private readonly IBookingService _bookingService;
 
-    public AppointmentController(IAppointmentService appointmentService)
+    public AppointmentController(IAppointmentService appointmentService, IBookingService bookingService)
     {
         _appointmentService = appointmentService;
+        _bookingService = bookingService;
     }
 
     [HttpPost]
@@ -79,8 +81,16 @@ public class AppointmentController : ControllerBase
         if (!TryGetCurrentUserId(out var userId))
             return Unauthorized(new { message = "Kullanıcı kimliği token içinde bulunamadı." });
 
-        var appointments = await _appointmentService.GetMyBookingsAsync(userId, filter);
-        return Ok(appointments);
+        var bookings = await _bookingService.GetBookingsByUserAsync(userId);
+
+        var filtered = filter?.ToLowerInvariant() switch
+        {
+            "upcoming" => bookings.Where(b => b.StartTime > DateTime.UtcNow),
+            "past"     => bookings.Where(b => b.StartTime <= DateTime.UtcNow),
+            _          => bookings
+        };
+
+        return Ok(filtered);
     }
 
     private bool TryGetCurrentUserId(out Guid userId)
