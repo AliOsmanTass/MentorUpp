@@ -88,8 +88,19 @@ public class MentorService : IMentorService
             Approved = false
         };
 
+        if (dto.Categories.Count > 0)
+        {
+            mentor.MentorCategories = dto.Categories.Select(c => new MentorCategory
+            {
+                Id = Guid.NewGuid(),
+                MentorId = mentor.Id,
+                CategoryId = c.CategoryId,
+                Level = c.Level
+            }).ToList();
+        }
+
         await _mentorRepository.AddAsync(mentor);
-        
+
         var createdMentor = await _mentorRepository.GetByIdAsync(mentor.Id);
         return _mapper.Map<MentorResponseDto>(createdMentor);
     }
@@ -126,6 +137,27 @@ public class MentorService : IMentorService
             RequiresRelogin = false,
             Message = "Mentor başvurunuz alındı. Admin onayı bekleniyor."
         };
+    }
+
+    public async Task AssignCategoriesAsync(Guid mentorId, List<MentorCategoryDto> categories)
+    {
+        var mentor = await _mentorRepository.GetByIdAsync(mentorId);
+        if (mentor == null)
+            throw new Exception("Mentor bulunamadı.");
+
+        var existing = _context.MentorCategories.Where(mc => mc.MentorId == mentorId);
+        _context.MentorCategories.RemoveRange(existing);
+
+        var newCategories = categories.Select(c => new MentorCategory
+        {
+            Id = Guid.NewGuid(),
+            MentorId = mentorId,
+            CategoryId = c.CategoryId,
+            Level = c.Level
+        }).ToList();
+
+        await _context.MentorCategories.AddRangeAsync(newCategories);
+        await _context.SaveChangesAsync();
     }
 
     public async Task ApproveMentorAsync(Guid mentorId)

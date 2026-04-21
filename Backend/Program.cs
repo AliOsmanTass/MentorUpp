@@ -22,6 +22,7 @@ builder.Services.AddScoped<IMentorRepository, MentorRepository>();
 builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<ISlotRepository, SlotRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IMentorAvailabilityRepository, MentorAvailabilityRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
@@ -31,6 +32,7 @@ builder.Services.AddScoped<IMentorService, MentorService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IMentorAvailabilityService, MentorAvailabilityService>();
 builder.Services.AddScoped<ISlotService, SlotService>();
@@ -90,5 +92,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// ─── Seeding ────────────────────────────────────────────────────
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await DatabaseSeeder.SeedCategoriesAsync(db);
+}
 
 app.Run();

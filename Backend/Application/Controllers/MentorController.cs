@@ -1,6 +1,9 @@
 using Domain.DTOs;
 using Domain.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace Application.Controllers;
 
@@ -64,5 +67,28 @@ public class MentorController : ControllerBase
     {
         var status = await _mentorService.GetMyApplicationStatusAsync(userId);
         return Ok(status);
+    }
+
+    [HttpPut("{id}/categories")]
+    [Authorize]
+    public async Task<IActionResult> AssignCategories(Guid id, [FromBody] List<MentorCategoryDto> categories)
+    {
+        try
+        {
+            await _mentorService.AssignCategoriesAsync(id, categories);
+            return Ok(new { message = "Kategoriler güncellendi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    private bool TryGetCurrentUserId(out Guid userId)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+
+        return Guid.TryParse(userIdValue, out userId);
     }
 }

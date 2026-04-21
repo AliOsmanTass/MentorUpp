@@ -11,4 +11,5 @@ public interface IMentorService
     Task<MentorResponseDto> CreateMentorProfileAsync(Guid userId, MentorDto dto);
     Task<MentorApplicationStatusDto> GetMyApplicationStatusAsync(Guid userId);
     Task ApproveMentorAsync(Guid mentorId);
+    Task AssignCategoriesAsync(Guid mentorId, List<MentorCategoryDto> categories);
 }

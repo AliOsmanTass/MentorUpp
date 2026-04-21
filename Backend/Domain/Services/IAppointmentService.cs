@@ -9,4 +9,5 @@ public interface IAppointmentService
     Task<AppointmentResponseDto> CancelAppointmentAsync(Guid appointmentId);
     Task<IEnumerable<AppointmentResponseDto>> GetByMentorIdAsync(Guid mentorId);
     Task<IEnumerable<AppointmentResponseDto>> GetByMenteeIdAsync(Guid menteeId);
+    Task<IEnumerable<AppointmentResponseDto>> GetMyBookingsAsync(Guid userId, string? filter);
 }
