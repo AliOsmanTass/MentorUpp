@@ -97,7 +97,7 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await DatabaseSeeder.SeedCategoriesAsync(db);
+    await DatabaseSeeder.SeedAsync(db);
 }
 
 app.Run();

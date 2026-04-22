@@ -17,19 +17,22 @@ import type { UserRole } from '../types'
 import Layout from '../components/layout/Layout'
 
 // ─── Public sayfalar ─────────────────────────────────────────────────
+import Home from '../pages/public/Home'
 import Login from '../pages/public/Login'
 import Register from '../pages/public/Register'
 
 // ─── Mentee sayfalar ─────────────────────────────────────────────────
 import Dashboard from '../pages/mentee/Dashboard'
+import MyBookings from '../pages/mentee/MyBookings'
+import BookMentor from '../pages/mentee/BookMentor'
+import Profile from '../pages/mentee/Profile'
+
+// ─── Public sayfalar (gerçek bileşenler) ─────────────────────────────
+import MentorList from '../pages/public/MentorList'
+import MentorDetail from '../pages/public/MentorDetail'
 
 // ─── Placeholder sayfalar (ilerleyen adımlarda doldurulacak) ─────────
-const Home            = () => <Layout><div className="text-2xl font-semibold text-gray-700">Anasayfa</div></Layout>
-const MentorList      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentorlar</div></Layout>
-const MentorDetail    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Detay</div></Layout>
 const MenteeDashboard = Dashboard
-const MyBookings      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Randevularım</div></Layout>
-const Profile         = () => <Layout><div className="text-2xl font-semibold text-gray-700">Profil</div></Layout>
 const MentorDashboard = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Dashboard</div></Layout>
 const IncomingBookings = () => <Layout><div className="text-2xl font-semibold text-gray-700">Gelen Talepler</div></Layout>
 const Availability    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Müsaitlik</div></Layout>
@@ -67,9 +70,10 @@ export default function AppRouter() {
         <Route path="/register"   element={<Register />} />
 
         {/* Mentee — giriş gerektiren sayfalar */}
-        <Route path="/dashboard"   element={<ProtectedRoute><MenteeDashboard /></ProtectedRoute>} />
-        <Route path="/my-bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
-        <Route path="/profile"     element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route path="/dashboard"            element={<ProtectedRoute><MenteeDashboard /></ProtectedRoute>} />
+        <Route path="/my-bookings"          element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
+        <Route path="/mentors/:id/book"     element={<ProtectedRoute><BookMentor /></ProtectedRoute>} />
+        <Route path="/profile"              element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
         {/* Mentor — sadece Mentor rolü */}
         <Route path="/mentor/dashboard"    element={<RoleRoute roles={['Mentor']}><MentorDashboard /></RoleRoute>} />

@@ -6,7 +6,9 @@
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import { useMyBookings } from '../../hooks/useAppointments'
-import AppointmentCard from '../../components/ui/AppointmentCard'
+import Badge from '../../components/ui/Badge'
+import { formatDateTime } from '../../utils/formatDate'
+import type { BookingResponseDto } from '../../types'
 import Layout from '../../components/layout/Layout'
 
 export default function Dashboard() {
@@ -55,7 +57,7 @@ export default function Dashboard() {
           ) : upcoming && upcoming.length > 0 ? (
             <div className="space-y-3">
               {upcoming.slice(0, 3).map((a) => (
-                <AppointmentCard key={a.id} appointment={a} />
+                <BookingCard key={a.id} booking={a} />
               ))}
             </div>
           ) : (
@@ -77,7 +79,7 @@ export default function Dashboard() {
           ) : past && past.length > 0 ? (
             <div className="space-y-3">
               {past.slice(0, 3).map((a) => (
-                <AppointmentCard key={a.id} appointment={a} />
+                <BookingCard key={a.id} booking={a} />
               ))}
             </div>
           ) : (
@@ -91,6 +93,22 @@ export default function Dashboard() {
 }
 
 // ─── Küçük yardımcı bileşenler ───────────────────────────────────────
+
+function BookingCard({ booking }: { booking: BookingResponseDto }) {
+  const initials = booking.mentorName.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
+      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white font-bold text-xs shrink-0">
+        {initials}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="font-semibold text-gray-800 text-sm">{booking.mentorName}</p>
+        <p className="text-xs text-gray-500">{formatDateTime(booking.startTime)}</p>
+      </div>
+      <Badge status={booking.status} />
+    </div>
+  )
+}
 
 function LoadingSkeleton() {
   return (
