@@ -6,6 +6,7 @@ export interface UpdateUserDto {
   phoneNumber?: string
 }
 
+
 export const getMe = () =>
   client.get<UserResponseDto>('/authuser/me').then((r) => r.data)
 
