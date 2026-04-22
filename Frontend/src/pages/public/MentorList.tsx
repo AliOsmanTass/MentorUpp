@@ -4,7 +4,7 @@
  * Sağ panel: MentorCard grid'i + sayfalama.
  */
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import Layout from '../../components/layout/Layout'
 import MentorCard from '../../components/ui/MentorCard'
 import { useMentorSearch, useCategories } from '../../hooks/useMentors'
@@ -25,6 +25,18 @@ export default function MentorList() {
   const [minPrice,           setMinPrice]           = useState('')
   const [maxPrice,           setMaxPrice]           = useState('')
   const [page,               setPage]               = useState(1)
+  const [catSearch,          setCatSearch]          = useState('')
+  const [catDropdown,        setCatDropdown]        = useState(false)
+  const catRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (catRef.current && !catRef.current.contains(e.target as Node))
+        setCatDropdown(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [])
 
   // ── Arama parametresi ─────────────────────────────────────────────
   const searchParams = useMemo<MentorSearchDto>(() => ({
@@ -55,7 +67,16 @@ export default function MentorList() {
     setMinPrice('')
     setMaxPrice('')
     setPage(1)
+    setCatSearch('')
   }
+
+  const filteredCategories = useMemo(
+    () => categories.filter((c) =>
+      c.name.toLowerCase().includes(catSearch.toLowerCase()) &&
+      !selectedCategories.includes(c.id)
+    ),
+    [categories, catSearch, selectedCategories],
+  )
 
   return (
     <Layout>
@@ -77,20 +98,76 @@ export default function MentorList() {
 
           {/* Kategoriler */}
           <FilterSection title="Kategoriler">
-            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
-              {categories.map((cat) => (
-                <label key={cat.id} className="flex items-center gap-2 cursor-pointer group">
+            <div className="space-y-2" ref={catRef}>
+
+              {/* Seçili kategoriler — chip'ler */}
+              {selectedCategories.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedCategories.map((id) => {
+                    const cat = categories.find((c) => c.id === id)
+                    if (!cat) return null
+                    return (
+                      <span
+                        key={id}
+                        className="inline-flex items-center gap-1 bg-indigo-100 text-indigo-700 text-xs font-medium px-2.5 py-1 rounded-full"
+                      >
+                        {cat.name}
+                        <button
+                          onClick={() => toggleCategory(id)}
+                          className="hover:text-indigo-900 transition-colors ml-0.5"
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </span>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Arama kutusu */}
+              <div className="relative">
+                <div className="relative">
+                  <svg width="16" height="16" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
                   <input
-                    type="checkbox"
-                    checked={selectedCategories.includes(cat.id)}
-                    onChange={() => toggleCategory(cat.id)}
-                    className="w-4 h-4 accent-indigo-600 cursor-pointer"
+                    type="text"
+                    value={catSearch}
+                    onChange={(e) => { setCatSearch(e.target.value); setCatDropdown(true) }}
+                    onFocus={() => setCatDropdown(true)}
+                    placeholder="Kategori ara..."
+                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-transparent"
                   />
-                  <span className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
-                    {cat.name}
-                  </span>
-                </label>
-              ))}
+                </div>
+
+                {/* Dropdown */}
+                {catDropdown && filteredCategories.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-lg z-20 max-h-48 overflow-y-auto">
+                    {filteredCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          toggleCategory(cat.id)
+                          setCatSearch('')
+                          setCatDropdown(false)
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors first:rounded-t-xl last:rounded-b-xl"
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {catDropdown && catSearch && filteredCategories.length === 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-100 rounded-xl shadow-lg z-20 px-3 py-3 text-sm text-gray-400 text-center">
+                    Kategori bulunamadı
+                  </div>
+                )}
+              </div>
             </div>
           </FilterSection>
 

@@ -1,5 +1,5 @@
 import client from './client'
-import type { AppointmentDto, AppointmentResponseDto, BookingResponseDto } from '../types'
+import type { AppointmentDto, AppointmentResponseDto, BookingDto, BookingResponseDto } from '../types'
 
 export const createAppointment = (dto: AppointmentDto) =>
   client.post('/appointment', dto).then((r) => r.data)
@@ -15,3 +15,6 @@ export const getMyBookings = (filter?: 'upcoming' | 'past') =>
 
 export const getAppointmentsByMentor = (mentorId: string) =>
   client.get<AppointmentResponseDto[]>(`/appointment/mentor/${mentorId}`).then((r) => r.data)
+
+export const createBooking = (dto: BookingDto) =>
+  client.post<{ message: string; bookingId: string }>('/authbooking', dto).then((r) => r.data)

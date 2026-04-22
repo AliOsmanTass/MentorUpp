@@ -86,6 +86,7 @@ public static class DatabaseSeeder
         await SeedUsersAndMentorsAsync(context);
         await SeedMenteesAsync(context);
         await SeedBookingsAsync(context);
+        await SeedReviewsAsync(context);
     }
 
     // ── Kategoriler ───────────────────────────────────────────────────
@@ -348,6 +349,150 @@ public static class DatabaseSeeder
         };
 
         await context.Bookings.AddRangeAsync(bookings);
+        await context.SaveChangesAsync();
+    }
+
+    // ── Reviews ───────────────────────────────────────────────────────
+
+    private static async Task SeedReviewsAsync(AppDbContext context)
+    {
+        if (await context.Reviews.AnyAsync())
+            return;
+
+        var now = DateTime.UtcNow;
+
+        var reviews = new List<Review>
+        {
+            // ── Mentor 1 — Ahmet Yılmaz (hedef: 4.8) ──────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile1, MenteeId = UserMentee1,
+                Rating = 5, CreatedAt = now.AddDays(-30),
+                Comment = "Ahmet hoca son derece bilgili ve sabırlı. .NET mimarisi hakkında kafamdaki tüm soru işaretlerini giderdi. Kesinlikle tavsiye ederim." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile1, MenteeId = UserMentee3,
+                Rating = 5, CreatedAt = now.AddDays(-20),
+                Comment = "Full-stack geliştirme konusunda çok değerli bakış açıları kazandırdı. Gerçek projelerden örnekler verdi, oldukça faydalıydı." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile1, MenteeId = UserMentee5,
+                Rating = 5, CreatedAt = now.AddDays(-15),
+                Comment = "Sistem tasarımı konusunu çok iyi anlattı. Tekrar çalışmak istiyorum." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile1, MenteeId = UserMentee7,
+                Rating = 4, CreatedAt = now.AddDays(-8),
+                Comment = "Genel olarak çok iyi bir seans oldu. Bazı konular hızlı geçildi, tekrar sormak gerekti ama anlayışlıydı." },
+
+            // ── Mentor 2 — Zeynep Kaya (hedef: 4.9) ───────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile2, MenteeId = UserMentee1,
+                Rating = 5, CreatedAt = now.AddDays(-25),
+                Comment = "Makine öğrenmesi konusunda o kadar derin bilgisi var ki şaşırdım. Tez çalışmama çok büyük katkı sağladı." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile2, MenteeId = UserMentee2,
+                Rating = 5, CreatedAt = now.AddDays(-18),
+                Comment = "TensorFlow projemi birlikte geliştirdik. Sabırla her adımı anlattı. Harika bir mentor." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile2, MenteeId = UserMentee4,
+                Rating = 5, CreatedAt = now.AddDays(-10),
+                Comment = "Yapay zeka ve veri bilimi konularında bu kadar kapsamlı anlatan başka birini bulamazsınız." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile2, MenteeId = UserMentee6,
+                Rating = 5, CreatedAt = now.AddDays(-4),
+                Comment = "Python ve veri analizi konusundaki bilgisi paha biçilemez. Kesinlikle tekrar görüşeceğiz." },
+
+            // ── Mentor 3 — Mehmet Demir (hedef: 4.5) ──────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile3, MenteeId = UserMentee2,
+                Rating = 5, CreatedAt = now.AddDays(-22),
+                Comment = "React Native konusunda çok yardımcı oldu. Uygulamamın mimarisini tamamen yeniden düşünmemi sağladı." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile3, MenteeId = UserMentee4,
+                Rating = 4, CreatedAt = now.AddDays(-14),
+                Comment = "iOS geliştirme konusunda iyi bir seans oldu. Biraz daha pratik örnekler olabilirdi." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile3, MenteeId = UserMentee8,
+                Rating = 5, CreatedAt = now.AddDays(-9),
+                Comment = "Kotlin ile Android geliştirme konusunda çok net ve anlaşılır anlattı. Teşekkürler." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile3, MenteeId = UserMentee10,
+                Rating = 4, CreatedAt = now.AddDays(-3),
+                Comment = "Genel olarak memnun kaldım ancak zaman zaman konudan saptık." },
+
+            // ── Mentor 4 — Ayşe Çelik (hedef: 4.7) ───────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile4, MenteeId = UserMentee1,
+                Rating = 5, CreatedAt = now.AddDays(-28),
+                Comment = "AWS sertifikasyon yolculuğumda en büyük desteği Ayşe hanımdan aldım. Gerçek proje deneyimlerini paylaşması çok değerliydi." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile4, MenteeId = UserMentee3,
+                Rating = 5, CreatedAt = now.AddDays(-16),
+                Comment = "Kubernetes ve CI/CD konularında pratik bir bakış açısı kazandırdı. Harika bir mentor." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile4, MenteeId = UserMentee5,
+                Rating = 4, CreatedAt = now.AddDays(-7),
+                Comment = "Cloud mimarisi hakkında çok şey öğrendim. Bazı teknik konular karmaşık gelse de sabırla açıkladı." },
+
+            // ── Mentor 5 — Can Arslan (hedef: 4.6) ────────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile5, MenteeId = UserMentee6,
+                Rating = 5, CreatedAt = now.AddDays(-21),
+                Comment = "Siber güvenlik konusunda gerçek dünya senaryoları üzerinden anlattı. Penetrasyon testi hakkında çok şey öğrendim." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile5, MenteeId = UserMentee8,
+                Rating = 4, CreatedAt = now.AddDays(-12),
+                Comment = "Etik hacking konusunda bilgisi çok derin. Bazı konular çok teknik kaldı ama genel olarak çok faydalıydı." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile5, MenteeId = UserMentee2,
+                Rating = 5, CreatedAt = now.AddDays(-5),
+                Comment = "Güvenlik mimarisi konusundaki bakış açısı muhteşem. Projemi nasıl daha güvenli yapacağımı öğrendim." },
+
+            // ── Mentor 6 — Elif Şahin (hedef: 4.4) ───────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile6, MenteeId = UserMentee3,
+                Rating = 5, CreatedAt = now.AddDays(-19),
+                Comment = "Ürün yönetimi konusunda çok kapsamlı bir bakış açısı sundu. Roadmap nasıl hazırlanır konusunda çok şey öğrendim." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile6, MenteeId = UserMentee7,
+                Rating = 4, CreatedAt = now.AddDays(-11),
+                Comment = "Agile ve Scrum konularında iyi bir seans oldu. Daha fazla pratik örnek olsaydı daha iyi olurdu." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile6, MenteeId = UserMentee9,
+                Rating = 4, CreatedAt = now.AddDays(-6),
+                Comment = "Kullanıcı araştırması konusunu iyi anlattı, UX tarafına da değindi. Memnun kaldım." },
+
+            // ── Mentor 7 — Burak Öztürk (hedef: 4.9) ─────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile7, MenteeId = UserMentee2,
+                Rating = 5, CreatedAt = now.AddDays(-26),
+                Comment = "Startup dünyasında bu kadar tecrübeli biriyle çalışmak paha biçilemez. Yatırım alma sürecini adım adım anlattı." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile7, MenteeId = UserMentee4,
+                Rating = 5, CreatedAt = now.AddDays(-17),
+                Comment = "Girişimcilik yolculuğumda dönüm noktası oldu bu görüşme. Çok pratik ve uygulanabilir tavsiyeler verdi." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile7, MenteeId = UserMentee6,
+                Rating = 5, CreatedAt = now.AddDays(-8),
+                Comment = "İki şirket satmış biri olarak deneyimlerini samimiyetle paylaştı. Kesinlikle tekrar görüşeceğim." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile7, MenteeId = UserMentee10,
+                Rating = 5, CreatedAt = now.AddDays(-2),
+                Comment = "Büyüme stratejileri konusunda aklımı başımdan aldı. Harika bir mentor!" },
+
+            // ── Mentor 8 — Selin Aydın (hedef: 4.3) ──────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile8, MenteeId = UserMentee5,
+                Rating = 4, CreatedAt = now.AddDays(-23),
+                Comment = "Figma konusunda çok şey öğrendim. Tasarım sistemleri hakkındaki bilgisi oldukça güçlü." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile8, MenteeId = UserMentee7,
+                Rating = 4, CreatedAt = now.AddDays(-13),
+                Comment = "UI tasarımı konusunda iyi bir gözden geçirme yaptık. Biraz daha derinlemesine gidebilirdik." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile8, MenteeId = UserMentee9,
+                Rating = 5, CreatedAt = now.AddDays(-6),
+                Comment = "Kullanıcı testi konusunda harika fikirler paylaştı. Uygulamama yansıttım, sonuçlar çok iyi oldu." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile8, MenteeId = UserMentee1,
+                Rating = 4, CreatedAt = now.AddDays(-2),
+                Comment = "Genel olarak memnun kaldım. Zaman yönetimi biraz daha iyi olabilirdi." },
+
+            // ── Mentor 9 — Emre Koç (hedef: 4.7) ─────────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile9, MenteeId = UserMentee3,
+                Rating = 5, CreatedAt = now.AddDays(-24),
+                Comment = "Solidity konusunda bu kadar net anlatan başka biri yok. DeFi projem için inanılmaz değerliydi." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile9, MenteeId = UserMentee5,
+                Rating = 4, CreatedAt = now.AddDays(-15),
+                Comment = "Web3 konusunda çok kapsamlı bir bakış açısı sundu. Ethereum ekosistemini daha iyi anladım." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile9, MenteeId = UserMentee9,
+                Rating = 5, CreatedAt = now.AddDays(-7),
+                Comment = "Blockchain projesi geliştirirken tıkandığım noktalarda çok yardımcı oldu. Kesinlikle tavsiye ederim." },
+
+            // ── Mentor 10 — Fatma Doğan (hedef: 4.6) ─────────────────
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile10, MenteeId = UserMentee4,
+                Rating = 5, CreatedAt = now.AddDays(-27),
+                Comment = "CV'mi baştan sona yeniden yazdık. İş başvurusu sürecinde ne yapacağımı çok daha iyi biliyorum artık." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile10, MenteeId = UserMentee6,
+                Rating = 4, CreatedAt = now.AddDays(-18),
+                Comment = "Kariyer planlaması konusunda çok faydalı bir görüşmeydi. Mülakat hazırlığı konusunda pratik öneriler aldım." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile10, MenteeId = UserMentee8,
+                Rating = 5, CreatedAt = now.AddDays(-9),
+                Comment = "Sektöre geçiş sürecimde en büyük destekçim oldu. Her soruya sabırla yanıt verdi." },
+            new() { Id = Guid.NewGuid(), MentorId = MentorProfile10, MenteeId = UserMentee10,
+                Rating = 4, CreatedAt = now.AddDays(-3),
+                Comment = "Yazılım dünyasına adım atmak isteyenler için harika bir mentor. Yol haritamı netleştirdi." },
+        };
+
+        await context.Reviews.AddRangeAsync(reviews);
         await context.SaveChangesAsync();
     }
 

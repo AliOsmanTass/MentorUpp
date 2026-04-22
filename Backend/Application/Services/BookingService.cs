@@ -47,13 +47,6 @@ public class BookingService : IBookingService
         if (mentor.UserId == mentee.Id)
             throw new Exception("Kendinize rezervasyon talebi olusturamazsiniz.");
 
-        var slot = await _slotRepository.GetAvailableSlotForMentorAsync(
-            dto.MentorId,
-            dto.StartTime,
-            dto.EndTime);
-        if (slot == null)
-            throw new Exception("Mentor bu zaman araliginda uygun degil.");
-
         var hasAppointmentOverlap = await _appointmentRepository.HasOverlapAsync(
             dto.MentorId,
             dto.MenteeId,
@@ -83,9 +76,6 @@ public class BookingService : IBookingService
         };
 
         await _bookingRepository.AddAsync(booking);
-
-        slot.Status = SlotStatus.Blocked;
-        await _slotRepository.UpdateAsync(slot);
 
         var createdBooking = await _bookingRepository.GetByIdAsync(booking.Id);
         return _mapper.Map<BookingResponseDto>(createdBooking);

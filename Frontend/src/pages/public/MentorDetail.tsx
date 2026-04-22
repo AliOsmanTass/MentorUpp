@@ -6,8 +6,10 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import Layout from '../../components/layout/Layout'
 import { useMentorById } from '../../hooks/useMentors'
+import { useMentorReviews } from '../../hooks/useReviews'
 import { useAuthStore } from '../../store/authStore'
-import type { Level } from '../../types'
+import { formatDate } from '../../utils/formatDate'
+import type { Level, ReviewResponseDto } from '../../types'
 
 const levelLabel: Record<Level, string> = {
   Beginner:     'Başlangıç',
@@ -27,6 +29,7 @@ export default function MentorDetail() {
   const user      = useAuthStore((s) => s.user)
 
   const { data: mentor, isLoading, isError } = useMentorById(id ?? '')
+  const { data: reviews = [] } = useMentorReviews(id ?? '')
 
   if (isLoading) return <LoadingSkeleton />
 
@@ -195,8 +198,108 @@ export default function MentorDetail() {
           </div>
 
         </div>
+
+        {/* ── Değerlendirmeler ── */}
+        <ReviewsSection reviews={reviews} />
+
       </div>
     </Layout>
+  )
+}
+
+// ─── Değerlendirmeler bölümü ──────────────────────────────────────────
+
+function ReviewsSection({ reviews }: { reviews: ReviewResponseDto[] }) {
+  if (reviews.length === 0) return null
+
+  const avg = (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
+
+  const dist = [5, 4, 3, 2, 1].map((star) => ({
+    star,
+    count: reviews.filter((r) => r.rating === star).length,
+  }))
+
+  return (
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+      <h2 className="font-semibold text-gray-800 mb-6">
+        Değerlendirmeler
+        <span className="ml-2 text-sm font-normal text-gray-400">({reviews.length})</span>
+      </h2>
+
+      {/* Özet */}
+      <div className="flex gap-8 mb-8 pb-6 border-b border-gray-100">
+        <div className="flex flex-col items-center justify-center shrink-0">
+          <span className="text-5xl font-bold text-gray-900">{avg}</span>
+          <StarRow rating={parseFloat(avg)} size="md" />
+          <span className="text-xs text-gray-400 mt-1">{reviews.length} değerlendirme</span>
+        </div>
+
+        <div className="flex-1 space-y-1.5">
+          {dist.map(({ star, count }) => (
+            <div key={star} className="flex items-center gap-2">
+              <span className="text-xs text-gray-500 w-3">{star}</span>
+              <svg className="w-3 h-3 text-amber-400 fill-current shrink-0" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              <div className="flex-1 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="h-full bg-amber-400 rounded-full transition-all"
+                  style={{ width: reviews.length ? `${(count / reviews.length) * 100}%` : '0%' }}
+                />
+              </div>
+              <span className="text-xs text-gray-400 w-4 text-right">{count}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Yorum kartları */}
+      <div className="space-y-4">
+        {reviews.map((review) => (
+          <ReviewCard key={review.id} review={review} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ReviewCard({ review }: { review: ReviewResponseDto }) {
+  const initials = review.menteeName
+    .split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+
+  return (
+    <div className="flex gap-4 py-4 border-b border-gray-50 last:border-0">
+      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-600 font-bold text-sm shrink-0">
+        {initials}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <p className="font-medium text-gray-800 text-sm">{review.menteeName}</p>
+          <span className="text-xs text-gray-400">{formatDate(review.createdAt)}</span>
+        </div>
+        <StarRow rating={review.rating} size="sm" />
+        {review.comment && (
+          <p className="text-sm text-gray-600 mt-2 leading-relaxed">"{review.comment}"</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function StarRow({ rating, size }: { rating: number; size: 'sm' | 'md' }) {
+  const cls = size === 'md' ? 'w-5 h-5' : 'w-3.5 h-3.5'
+  return (
+    <div className="flex items-center gap-0.5 mt-1">
+      {[1, 2, 3, 4, 5].map((s) => (
+        <svg
+          key={s}
+          className={`${cls} ${s <= Math.round(rating) ? 'text-amber-400' : 'text-gray-200'} fill-current`}
+          viewBox="0 0 20 20"
+        >
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+      ))}
+    </div>
   )
 }
 
