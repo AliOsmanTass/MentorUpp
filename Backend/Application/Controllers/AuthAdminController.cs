@@ -37,6 +37,20 @@ public class AuthAdminController : ControllerBase
         }
     }
 
+    [HttpPut("mentors/{id}/reject")]
+    public async Task<IActionResult> RejectMentor(Guid id)
+    {
+        try
+        {
+            await _mentorService.RejectMentorAsync(id);
+            return Ok(new { message = "Mentor başvurusu reddedildi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpGet("mentors")]
     public async Task<IActionResult> GetAllMentors()
     {
