@@ -57,6 +57,23 @@ public class AuthBookingController : ControllerBase
         }
     }
 
+    [HttpGet("my")]
+    public async Task<IActionResult> GetMine()
+    {
+        if (!TryGetCurrentUserId(out var userId))
+            return Unauthorized(new { message = "Kullanici kimligi bulunamadi." });
+
+        try
+        {
+            var bookings = await _bookingService.GetBookingsByUserAsync(userId);
+            return Ok(bookings);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpPut("{id}/approve")]
     [Authorize(Roles = "Mentor")]
     public async Task<IActionResult> ApproveBooking(Guid id)

@@ -18,3 +18,12 @@ export const getAppointmentsByMentor = (mentorId: string) =>
 
 export const createBooking = (dto: BookingDto) =>
   client.post<{ message: string; bookingId: string }>('/authbooking', dto).then((r) => r.data)
+
+export const getMyBookingsAsUser = () =>
+  client.get<BookingResponseDto[]>('/authbooking/my').then((r) => r.data)
+
+export const approveBooking = (id: string) =>
+  client.put(`/authbooking/${id}/approve`).then((r) => r.data)
+
+export const rejectBooking = (id: string) =>
+  client.put(`/authbooking/${id}/reject`).then((r) => r.data)

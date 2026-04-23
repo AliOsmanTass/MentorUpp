@@ -1,10 +1,17 @@
 import { useState, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import Layout from '../../components/layout/Layout'
 import { useMentorById } from '../../hooks/useMentors'
 import { useCreateBooking } from '../../hooks/useAppointments'
 import { useAuthStore } from '../../store/authStore'
+import { getMentorAvailability } from '../../api/availability'
 import type { Level } from '../../types'
+
+const DAY_NAME_TO_NUM: Record<string, number> = {
+  Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3,
+  Thursday: 4, Friday: 5, Saturday: 6,
+}
 
 // ─── Sabitler ─────────────────────────────────────────────────────────
 
@@ -68,6 +75,46 @@ export default function BookMentor() {
 
   const { data: mentor, isLoading } = useMentorById(id ?? '')
   const { mutate: createBooking, isPending, isSuccess, isError, error } = useCreateBooking()
+
+  const { data: availabilities = [] } = useQuery({
+    queryKey: ['availability', mentor?.userId],
+    queryFn: () => getMentorAvailability(mentor!.userId),
+    enabled: !!mentor?.userId,
+  })
+
+  // dayOfWeek (number) -> { startHour, endHour }[]
+  const availMap = useMemo(() => {
+    const map: Record<number, { start: number; end: number }[]> = {}
+    availabilities.forEach((a) => {
+      const dayNum = typeof a.dayOfWeek === 'string'
+        ? DAY_NAME_TO_NUM[a.dayOfWeek as string] ?? -1
+        : Number(a.dayOfWeek)
+      if (dayNum === -1) return
+      if (!map[dayNum]) map[dayNum] = []
+      map[dayNum].push({
+        start: parseInt(String(a.startTime).slice(0, 2)),
+        end:   parseInt(String(a.endTime).slice(0, 2)),
+      })
+    })
+    return map
+  }, [availabilities])
+
+  const hasAvailability = availabilities.length > 0
+
+  function isDayAvailable(date: Date) {
+    if (!hasAvailability) return true // müsaitlik tanımlanmamışsa tüm günler açık
+    return !!availMap[date.getDay()]?.length
+  }
+
+  function isTimeAvailable(time: string) {
+    if (!selectedDate || !hasAvailability) return true
+    const dayNum = new Date(selectedDate + 'T12:00:00').getDay()
+    const slots  = availMap[dayNum]
+    if (!slots?.length) return false
+    const hour = parseInt(time.slice(0, 2))
+    const min  = parseInt(time.slice(3, 5))
+    return slots.some((s) => hour >= s.start && (hour < s.end || (hour === s.end - 1 && min === 0)))
+  }
 
   const today = toLocalDateString(new Date())
 
@@ -230,28 +277,33 @@ export default function BookMentor() {
               {/* Gün kartları */}
               <div className="grid grid-cols-7 gap-1.5">
                 {weekDays.map((day) => {
-                  const iso       = toLocalDateString(day)
-                  const isPast    = iso < today
-                  const isSelected = iso === selectedDate
-                  const dayName   = day.toLocaleDateString('tr-TR', { weekday: 'short' })
-                  const dayNum    = day.getDate()
+                  const iso        = toLocalDateString(day)
+                  const isPast     = iso < today
+                  const unavailable = !isDayAvailable(day)
+                  const isDisabled  = isPast || unavailable
+                  const isSelected  = iso === selectedDate
+                  const dayName    = day.toLocaleDateString('tr-TR', { weekday: 'short' })
+                  const dayNum     = day.getDate()
 
                   return (
                     <button
                       key={iso}
-                      disabled={isPast}
-                      onClick={() => setSelectedDate(iso)}
+                      disabled={isDisabled}
+                      onClick={() => { setSelectedDate(iso); setSelectedTime('') }}
                       className={`flex flex-col items-center py-3 rounded-xl text-sm transition-all
                         ${isSelected
                           ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105'
-                          : isPast
-                            ? 'text-gray-300 cursor-not-allowed'
+                          : isDisabled
+                            ? 'text-gray-300 cursor-not-allowed bg-gray-50'
                             : 'bg-gray-50 hover:bg-indigo-50 text-gray-700 hover:text-indigo-600 border border-gray-100'
                         }
                       `}
                     >
                       <span className="text-xs font-medium uppercase tracking-wide">{dayName}</span>
                       <span className="text-base font-bold mt-0.5">{dayNum}</span>
+                      {unavailable && !isPast && (
+                        <span className="text-[9px] mt-0.5 text-gray-300">Müsait değil</span>
+                      )}
                     </button>
                   )
                 })}
@@ -260,22 +312,35 @@ export default function BookMentor() {
 
             {/* ── 2. Saat seçimi ── */}
             <FormSection step={2} title="Saat Seçin">
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                {TIME_SLOTS.map((slot) => (
-                  <button
-                    key={slot}
-                    onClick={() => setSelectedTime(slot)}
-                    className={`py-2.5 rounded-xl text-sm font-medium transition-all
-                      ${selectedTime === slot
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-                        : 'bg-gray-50 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 border border-gray-100'
-                      }
-                    `}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
+              {!selectedDate ? (
+                <p className="text-sm text-gray-400 py-2">Önce bir tarih seçin.</p>
+              ) : (
+                <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                  {TIME_SLOTS.map((slot) => {
+                    const available = isTimeAvailable(slot)
+                    return (
+                      <button
+                        key={slot}
+                        disabled={!available}
+                        onClick={() => setSelectedTime(slot)}
+                        className={`py-2.5 rounded-xl text-sm font-medium transition-all
+                          ${selectedTime === slot
+                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+                            : !available
+                              ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                              : 'bg-gray-50 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 border border-gray-100'
+                          }
+                        `}
+                      >
+                        {slot}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+              {selectedDate && hasAvailability && TIME_SLOTS.every((s) => !isTimeAvailable(s)) && (
+                <p className="text-sm text-gray-400 py-2">Bu gün için müsait saat bulunmuyor.</p>
+              )}
             </FormSection>
 
             {/* ── 3. Süre seçimi ── */}

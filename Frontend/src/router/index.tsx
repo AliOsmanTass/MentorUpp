@@ -23,6 +23,9 @@ import Register from '../pages/public/Register'
 
 // ─── Mentee sayfalar ─────────────────────────────────────────────────
 import Dashboard from '../pages/mentee/Dashboard'
+import MentorDashboard from '../pages/mentor/Dashboard'
+import MentorBookings from '../pages/mentor/Bookings'
+import MentorAvailability from '../pages/mentor/Availability'
 import MyBookings from '../pages/mentee/MyBookings'
 import BookMentor from '../pages/mentee/BookMentor'
 import Profile from '../pages/mentee/Profile'
@@ -33,9 +36,6 @@ import MentorDetail from '../pages/public/MentorDetail'
 
 // ─── Placeholder sayfalar (ilerleyen adımlarda doldurulacak) ─────────
 const MenteeDashboard = Dashboard
-const MentorDashboard = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Dashboard</div></Layout>
-const IncomingBookings = () => <Layout><div className="text-2xl font-semibold text-gray-700">Gelen Talepler</div></Layout>
-const Availability    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Müsaitlik</div></Layout>
 const AdminMentors    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Onayları</div></Layout>
 const AdminUsers      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Kullanıcılar</div></Layout>
 const AdminCategories = () => <Layout><div className="text-2xl font-semibold text-gray-700">Kategoriler</div></Layout>
@@ -77,8 +77,8 @@ export default function AppRouter() {
 
         {/* Mentor — sadece Mentor rolü */}
         <Route path="/mentor/dashboard"    element={<RoleRoute roles={['Mentor']}><MentorDashboard /></RoleRoute>} />
-        <Route path="/mentor/bookings"     element={<RoleRoute roles={['Mentor']}><IncomingBookings /></RoleRoute>} />
-        <Route path="/mentor/availability" element={<RoleRoute roles={['Mentor']}><Availability /></RoleRoute>} />
+        <Route path="/mentor/bookings"     element={<RoleRoute roles={['Mentor']}><MentorBookings /></RoleRoute>} />
+        <Route path="/mentor/availability" element={<RoleRoute roles={['Mentor']}><MentorAvailability /></RoleRoute>} />
 
         {/* Admin — sadece Admin rolü */}
         <Route path="/admin/mentors"     element={<RoleRoute roles={['Admin']}><AdminMentors /></RoleRoute>} />

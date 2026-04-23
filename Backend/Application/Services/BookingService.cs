@@ -157,14 +157,15 @@ public class BookingService : IBookingService
             booking.MentorId,
             booking.StartTime,
             booking.EndTime);
-        if (slot == null)
-            throw new Exception("Slot bulunamadi.");
 
         booking.Status = BookingStatus.Approved;
         await _bookingRepository.UpdateAsync(booking);
 
-        slot.Status = SlotStatus.Booked;
-        await _slotRepository.UpdateAsync(slot);
+        if (slot != null)
+        {
+            slot.Status = SlotStatus.Booked;
+            await _slotRepository.UpdateAsync(slot);
+        }
 
         return _mapper.Map<BookingResponseDto>(booking);
     }
