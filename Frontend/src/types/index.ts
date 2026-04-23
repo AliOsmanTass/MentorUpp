@@ -184,3 +184,9 @@ export interface MentorAvailabilityResponseDto {
   startTime: string
   endTime: string
 }
+
+export interface MentorAvailabilityDto {
+  dayOfWeek: string
+  startTime: string
+  endTime: string
+}
