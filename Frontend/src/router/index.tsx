@@ -26,6 +26,9 @@ import Dashboard from '../pages/mentee/Dashboard'
 import MentorDashboard from '../pages/mentor/Dashboard'
 import MentorBookings from '../pages/mentor/Bookings'
 import MentorAvailability from '../pages/mentor/Availability'
+import AdminMentorApprovals from '../pages/admin/MentorApprovals'
+import AdminUsersList from '../pages/admin/Users'
+import AdminCategoriesList from '../pages/admin/Categories'
 import MyBookings from '../pages/mentee/MyBookings'
 import BookMentor from '../pages/mentee/BookMentor'
 import Profile from '../pages/mentee/Profile'
@@ -36,9 +39,6 @@ import MentorDetail from '../pages/public/MentorDetail'
 
 // ─── Placeholder sayfalar (ilerleyen adımlarda doldurulacak) ─────────
 const MenteeDashboard = Dashboard
-const AdminMentors    = () => <Layout><div className="text-2xl font-semibold text-gray-700">Mentor Onayları</div></Layout>
-const AdminUsers      = () => <Layout><div className="text-2xl font-semibold text-gray-700">Kullanıcılar</div></Layout>
-const AdminCategories = () => <Layout><div className="text-2xl font-semibold text-gray-700">Kategoriler</div></Layout>
 
 // ─── Guard bileşenleri ────────────────────────────────────────────────
 
@@ -81,9 +81,9 @@ export default function AppRouter() {
         <Route path="/mentor/availability" element={<RoleRoute roles={['Mentor']}><MentorAvailability /></RoleRoute>} />
 
         {/* Admin — sadece Admin rolü */}
-        <Route path="/admin/mentors"     element={<RoleRoute roles={['Admin']}><AdminMentors /></RoleRoute>} />
-        <Route path="/admin/users"       element={<RoleRoute roles={['Admin']}><AdminUsers /></RoleRoute>} />
-        <Route path="/admin/categories"  element={<RoleRoute roles={['Admin']}><AdminCategories /></RoleRoute>} />
+        <Route path="/admin/mentors"     element={<RoleRoute roles={['Admin']}><AdminMentorApprovals /></RoleRoute>} />
+        <Route path="/admin/users"       element={<RoleRoute roles={['Admin']}><AdminUsersList /></RoleRoute>} />
+        <Route path="/admin/categories"  element={<RoleRoute roles={['Admin']}><AdminCategoriesList /></RoleRoute>} />
 
       </Routes>
     </BrowserRouter>

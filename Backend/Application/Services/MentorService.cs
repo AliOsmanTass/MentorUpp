@@ -193,5 +193,17 @@ public class MentorService : IMentorService
             // Email gönderim hatası onay işlemini bloklamaz
         }
     }
+
+    public async Task RejectMentorAsync(Guid mentorId)
+    {
+        var mentor = await _mentorRepository.GetByIdAsync(mentorId);
+        if (mentor == null)
+            throw new Exception("Mentor bulunamadı.");
+
+        if (mentor.Approved)
+            throw new Exception("Onaylanmış mentor reddedilemez.");
+
+        await _mentorRepository.DeleteAsync(mentorId);
+    }
 }
 
