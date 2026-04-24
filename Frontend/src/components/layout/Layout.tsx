@@ -6,6 +6,7 @@
  */
 
 import Navbar from './Navbar'
+import ChatWidget from '../ui/ChatWidget'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -18,6 +19,7 @@ export default function Layout({ children }: LayoutProps) {
       <main className="max-w-6xl mx-auto px-6 py-8">
         {children}
       </main>
+      <ChatWidget />
     </div>
   )
 }
