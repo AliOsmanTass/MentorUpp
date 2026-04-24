@@ -11,6 +11,7 @@
 *.sln.docstates
 *.env
 .DS_Store
+appsettings.Development.json
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
