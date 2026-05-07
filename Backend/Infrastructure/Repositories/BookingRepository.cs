@@ -36,6 +36,11 @@ public class BookingRepository : IBookingRepository
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync();
 
+    public async Task<IReadOnlyList<Booking>> GetApprovedEndedAsync(DateTime utcNow)
+        => await _context.Bookings
+            .Where(b => b.Status == BookingStatus.Approved && b.EndTime <= utcNow)
+            .ToListAsync();
+
     public async Task<bool> HasOverlapAsync(
         Guid mentorId,
         Guid menteeId,
