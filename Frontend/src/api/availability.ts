@@ -12,3 +12,6 @@ export const createAvailabilities = (dtos: { dayOfWeek: string; startTime: strin
 
 export const deleteAvailability = (id: string) =>
   client.delete(`/authavailability/${id}`).then((r) => r.data)
+
+export const generateSlots = (dto: { startDate: string; endDate: string; slotDurationMinutes: number }) =>
+  client.post('/authavailability/generate-slots', dto).then((r) => r.data)

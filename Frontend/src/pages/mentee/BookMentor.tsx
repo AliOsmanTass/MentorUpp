@@ -5,13 +5,8 @@ import Layout from '../../components/layout/Layout'
 import { useMentorById } from '../../hooks/useMentors'
 import { useCreateBooking } from '../../hooks/useAppointments'
 import { useAuthStore } from '../../store/authStore'
-import { getMentorAvailability } from '../../api/availability'
-import type { Level } from '../../types'
-
-const DAY_NAME_TO_NUM: Record<string, number> = {
-  Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3,
-  Thursday: 4, Friday: 5, Saturday: 6,
-}
+import { getAvailableSlots } from '../../api/slots'
+import type { Level, MentorSlotResponseDto } from '../../types'
 
 // ─── Sabitler ─────────────────────────────────────────────────────────
 
@@ -22,12 +17,6 @@ const DURATION_OPTIONS = [
   { label: '2 saat', minutes: 120 },
 ]
 
-const TIME_SLOTS = Array.from({ length: 20 }, (_, i) => {
-  const hour   = Math.floor(i / 2) + 9
-  const minute = i % 2 === 0 ? '00' : '30'
-  return `${String(hour).padStart(2, '0')}:${minute}`
-})
-
 const LEVEL_LABEL: Record<Level, string> = {
   Beginner:     'Başlangıç',
   Intermediate: 'Orta',
@@ -37,7 +26,10 @@ const LEVEL_LABEL: Record<Level, string> = {
 // ─── Yardımcılar ──────────────────────────────────────────────────────
 
 function toLocalDateString(date: Date) {
-  return date.toISOString().split('T')[0]
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 function addDays(date: Date, days: number) {
@@ -47,9 +39,13 @@ function addDays(date: Date, days: number) {
 }
 
 function formatDisplayDate(isoDate: string) {
-  return new Date(isoDate).toLocaleDateString('tr-TR', {
+  return new Date(`${isoDate}T00:00:00`).toLocaleDateString('tr-TR', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
+}
+
+function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
 }
 
 function buildDateTime(date: string, time: string): string {
@@ -76,51 +72,9 @@ export default function BookMentor() {
   const { data: mentor, isLoading } = useMentorById(id ?? '')
   const { mutate: createBooking, isPending, isSuccess, isError, error } = useCreateBooking()
 
-  const { data: availabilities = [] } = useQuery({
-    queryKey: ['availability', mentor?.userId],
-    queryFn: () => getMentorAvailability(mentor!.userId),
-    enabled: !!mentor?.userId,
-  })
-
-  // dayOfWeek (number) -> { startHour, endHour }[]
-  const availMap = useMemo(() => {
-    const map: Record<number, { start: number; end: number }[]> = {}
-    availabilities.forEach((a) => {
-      const dayNum = typeof a.dayOfWeek === 'string'
-        ? DAY_NAME_TO_NUM[a.dayOfWeek as string] ?? -1
-        : Number(a.dayOfWeek)
-      if (dayNum === -1) return
-      if (!map[dayNum]) map[dayNum] = []
-      map[dayNum].push({
-        start: parseInt(String(a.startTime).slice(0, 2)),
-        end:   parseInt(String(a.endTime).slice(0, 2)),
-      })
-    })
-    return map
-  }, [availabilities])
-
-  const hasAvailability = availabilities.length > 0
-
-  function isDayAvailable(date: Date) {
-    if (!hasAvailability) return true // müsaitlik tanımlanmamışsa tüm günler açık
-    return !!availMap[date.getDay()]?.length
-  }
-
-  function isTimeAvailable(time: string) {
-    if (!selectedDate || !hasAvailability) return true
-    const dayNum = new Date(selectedDate + 'T12:00:00').getDay()
-    const slots  = availMap[dayNum]
-    if (!slots?.length) return false
-    const hour = parseInt(time.slice(0, 2))
-    const min  = parseInt(time.slice(3, 5))
-    return slots.some((s) => hour >= s.start && (hour < s.end || (hour === s.end - 1 && min === 0)))
-  }
-
-  const today = toLocalDateString(new Date())
-
   // ─── Form state ───────────────────────────────────────────────────
   const [selectedDate, setSelectedDate]         = useState<string>('')
-  const [selectedTime, setSelectedTime]         = useState<string>('')
+  const [selectedStartIso, setSelectedStartIso] = useState<string>('')
   const [selectedDuration, setSelectedDuration] = useState<number>(60)
   const [note, setNote]                         = useState<string>('')
 
@@ -136,14 +90,81 @@ export default function BookMentor() {
     [weekStart],
   )
 
-  const startISO = selectedDate && selectedTime
-    ? buildDateTime(selectedDate, selectedTime)
-    : null
+  const weekEnd = useMemo(() => addDays(weekStart, 6), [weekStart])
+  const weekStartIso = useMemo(
+    () => buildDateTime(toLocalDateString(weekStart), '00:00'),
+    [weekStart],
+  )
+  const weekEndIso = useMemo(
+    () => buildDateTime(toLocalDateString(weekEnd), '23:59'),
+    [weekEnd],
+  )
+
+  const { data: slots = [], isLoading: slotsLoading } = useQuery({
+    queryKey: ['slots', mentor?.id, weekStartIso, weekEndIso],
+    queryFn: () => getAvailableSlots(mentor!.id, weekStartIso, weekEndIso),
+    enabled: !!mentor?.id,
+  })
+
+  const slotsByDate = useMemo(() => {
+    const map: Record<string, MentorSlotResponseDto[]> = {}
+    slots.forEach((slot) => {
+      const key = toLocalDateString(new Date(slot.startTime))
+      if (!map[key]) map[key] = []
+      map[key].push(slot)
+    })
+    Object.values(map).forEach((list) =>
+      list.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+    )
+    return map
+  }, [slots])
+
+  const today = toLocalDateString(new Date())
+
+  function isDayAvailable(date: Date) {
+    return !!slotsByDate[toLocalDateString(date)]?.length
+  }
+
+  const availableStarts = useMemo(() => {
+    if (!selectedDate) return []
+    const daySlots = slotsByDate[selectedDate] ?? []
+    if (!daySlots.length) return []
+
+    const slotMap = new Map(daySlots.map((s) => [s.startTime, s.endTime]))
+    const now = new Date()
+    const starts: string[] = []
+
+    for (const slot of daySlots) {
+      if (selectedDate === today && new Date(slot.startTime) <= now) continue
+
+      let remaining = selectedDuration
+      let cursor = slot.startTime
+      let ok = true
+
+      while (remaining > 0) {
+        const end = slotMap.get(cursor)
+        if (!end) { ok = false; break }
+        const diff = (new Date(end).getTime() - new Date(cursor).getTime()) / 60000
+        remaining -= diff
+        cursor = end
+      }
+
+      if (ok) starts.push(slot.startTime)
+    }
+
+    return starts
+  }, [slotsByDate, selectedDate, selectedDuration, today])
+
+  const isSelectedStartValid = !!selectedStartIso && availableStarts.includes(selectedStartIso)
+  const selectedTime = isSelectedStartValid ? formatTime(selectedStartIso) : ''
+
+  const startISO = isSelectedStartValid ? selectedStartIso : null
   const endISO = startISO ? addMinutes(startISO, selectedDuration) : null
 
   const totalPrice = mentor ? calculateTotal(mentor.price, selectedDuration) : '0'
 
-  const canSubmit = !!selectedDate && !!selectedTime && !isPending
+  const isStartInFuture = startISO ? new Date(startISO) > new Date() : false
+  const canSubmit = !!selectedDate && isSelectedStartValid && isStartInFuture && !isPending
 
   // ─── Gönderim ────────────────────────────────────────────────────
   const handleSubmit = () => {
@@ -289,7 +310,7 @@ export default function BookMentor() {
                     <button
                       key={iso}
                       disabled={isDisabled}
-                      onClick={() => { setSelectedDate(iso); setSelectedTime('') }}
+                      onClick={() => { setSelectedDate(iso); setSelectedStartIso('') }}
                       className={`flex flex-col items-center py-3 rounded-xl text-sm transition-all
                         ${isSelected
                           ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-105'
@@ -308,37 +329,38 @@ export default function BookMentor() {
                   )
                 })}
               </div>
+              {!slotsLoading && slots.length === 0 && (
+                <p className="text-sm text-gray-400 py-2">Mentor henuz musaitlik belirtmedi.</p>
+              )}
             </FormSection>
 
             {/* ── 2. Saat seçimi ── */}
             <FormSection step={2} title="Saat Seçin">
-              {!selectedDate ? (
+              {slotsLoading ? (
+                <p className="text-sm text-gray-400 py-2">Musait saatler yukleniyor...</p>
+              ) : slots.length === 0 ? (
+                <p className="text-sm text-gray-400 py-2">Musaitlik olmadan saat secilemez.</p>
+              ) : !selectedDate ? (
                 <p className="text-sm text-gray-400 py-2">Önce bir tarih seçin.</p>
               ) : (
                 <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-                  {TIME_SLOTS.map((slot) => {
-                    const available = isTimeAvailable(slot)
-                    return (
-                      <button
-                        key={slot}
-                        disabled={!available}
-                        onClick={() => setSelectedTime(slot)}
-                        className={`py-2.5 rounded-xl text-sm font-medium transition-all
-                          ${selectedTime === slot
-                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
-                            : !available
-                              ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                              : 'bg-gray-50 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 border border-gray-100'
-                          }
-                        `}
-                      >
-                        {slot}
-                      </button>
-                    )
-                  })}
+                  {availableStarts.map((slotStart) => (
+                    <button
+                      key={slotStart}
+                      onClick={() => setSelectedStartIso(slotStart)}
+                      className={`py-2.5 rounded-xl text-sm font-medium transition-all
+                        ${selectedStartIso === slotStart
+                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+                          : 'bg-gray-50 text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 border border-gray-100'
+                        }
+                      `}
+                    >
+                      {formatTime(slotStart)}
+                    </button>
+                  ))}
                 </div>
               )}
-              {selectedDate && hasAvailability && TIME_SLOTS.every((s) => !isTimeAvailable(s)) && (
+              {selectedDate && !slotsLoading && slots.length > 0 && availableStarts.length === 0 && (
                 <p className="text-sm text-gray-400 py-2">Bu gün için müsait saat bulunmuyor.</p>
               )}
             </FormSection>

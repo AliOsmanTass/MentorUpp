@@ -63,6 +63,13 @@ public class BookingService : IBookingService
         if (hasOverlap)
             throw new Exception("Secilen saat araliginda uygunluk yok.");
 
+        var slot = await _slotRepository.GetAvailableSlotForMentorAsync(
+            dto.MentorId,
+            dto.StartTime,
+            dto.EndTime);
+        if (slot == null)
+            throw new Exception("Secilen saat uygun degil.");
+
         var booking = new Booking
         {
             Id = Guid.NewGuid(),
@@ -76,6 +83,9 @@ public class BookingService : IBookingService
         };
 
         await _bookingRepository.AddAsync(booking);
+
+        slot.Status = SlotStatus.Blocked;
+        await _slotRepository.UpdateAsync(slot);
 
         var createdBooking = await _bookingRepository.GetByIdAsync(booking.Id);
         return _mapper.Map<BookingResponseDto>(createdBooking);

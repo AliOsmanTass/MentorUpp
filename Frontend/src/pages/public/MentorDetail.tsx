@@ -67,6 +67,11 @@ export default function MentorDetail() {
     }
   }
 
+  const reviewCount = reviews.length || mentor.reviewCount || 0
+  const avgRating = reviews.length
+    ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+    : mentor.averageRating
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto space-y-6">
@@ -85,13 +90,13 @@ export default function MentorDetail() {
         {/* ── Profil kartı ── */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {/* Üst gradient bant */}
-          <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 relative">
+          <div className="h-12 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 relative">
             <div className="absolute inset-0 bg-black/10" />
           </div>
 
           <div className="px-8 pb-8">
             {/* Avatar — gradient bant üzerine taşıyor */}
-            <div className="flex items-end justify-between -mt-12 mb-5">
+            <div className="flex items-end justify-between mt-3 mb-5">
               <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white text-2xl font-bold border-4 border-white shadow-lg">
                 {initials}
               </div>
@@ -120,8 +125,8 @@ export default function MentorDetail() {
             <div className="flex items-center gap-6 mt-5 pt-5 border-t border-gray-100">
               <StatItem
                 icon={<StarIcon />}
-                value={mentor.averageRating != null ? mentor.averageRating.toFixed(1) : '—'}
-                label={`${mentor.reviewCount} değerlendirme`}
+                value={avgRating != null ? avgRating.toFixed(1) : '—'}
+                label={`${reviewCount} değerlendirme`}
               />
               <div className="w-px h-8 bg-gray-100" />
               <StatItem
